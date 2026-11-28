@@ -144,6 +144,7 @@ begin
   o_tipo := p_descuento->>'tipo';
   if o_tipo = 'cupon' then
     v_cupon := cupon_vigente(p_descuento->>'codigo');
+    if v_cupon.tipo is null or v_cupon.valor is null then raise exception 'CUPON_INVALIDO'; end if;
     o_cupon_id := v_cupon.id; o_modo := v_cupon.tipo; o_valor := v_cupon.valor;
   elsif o_tipo = 'excepcional' then
     o_motivo := nullif(btrim(coalesce(p_descuento->>'motivo', '')), '');

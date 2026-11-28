@@ -1,5 +1,5 @@
 begin; \ir _helpers.psql
-select plan(40);
+select plan(44);
 
 select tests.crear_usuario('caje','cajero') as cajero \gset
 select tests.crear_usuario('enca','encargado') as encargado \gset
@@ -73,4 +73,8 @@ select is(has_function_privilege('authenticated','guardar_lineas_venta(uuid,json
 select is(has_function_privilege('anon','registrar_venta(jsonb)','execute'), false, 'anon no registra');
 reset role;
 select is((select count(*)::int from clientes), 2, 'clientes: Ana y Sin Tel');
+select throws_ok($$insert into cupones(codigo,tipo,valor) values ('X1',null,10)$$, '23502', null, 'cupon sin tipo rechazado');
+select throws_ok($$insert into cupones(codigo,tipo,valor) values ('X2','monto',null)$$, '23502', null, 'cupon sin valor rechazado');
+select throws_ok($$insert into insumos(nombre,unidad) values ('Sin unidad',null)$$, '23502', null, 'insumo sin unidad rechazado');
+select throws_ok($$insert into perfiles(id,usuario,nombre,rol) select id,'x','x',null from auth.users limit 1$$, '23502', null, 'perfil sin rol rechazado');
 select * from finish(); rollback;
