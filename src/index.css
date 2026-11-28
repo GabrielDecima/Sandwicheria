@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+
+@theme {
+  --color-marca: #2B4C95;
+  --color-marca-oscuro: #1E3770;
+  --color-miga: #F5B82E;
+  --color-exito: #1F9D55;
+  --color-peligro: #D64545;
+  --color-panel: #E6ECF7;
+  --color-tinta: #0E0E0E;
+  --font-sans: "Nunito", system-ui, sans-serif;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
