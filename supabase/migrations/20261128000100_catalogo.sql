@@ -144,6 +144,11 @@ alter table medios_pago enable row level security;
 alter table cupones enable row level security;
 alter table clientes enable row level security;
 
+-- Los privilegios por defecto de Supabase dan ALL a anon/authenticated: se revocan y se otorga solo lo necesario.
+revoke all on perfiles, categorias, insumos, productos, receta_items, extras,
+  producto_extras, combo_componentes, medios_pago, cupones, clientes
+  from anon, authenticated;
+
 -- Catálogo: select con perfil activo; insert/update solo encargado; sin delete.
 do $$
 declare t text;
