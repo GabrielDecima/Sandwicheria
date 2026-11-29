@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { registrarCompra, useRefrescarStock, type StockInsumo } from '../../api/stock'
+import { Boton } from '../../ui/Boton'
+import { CampoNumero } from '../../ui/CampoNumero'
+import { useEnvio } from './useEnvio'
+
+type Props = { insumo: StockInsumo; alTerminar: () => void; alCambiarEnvio?: (enviando: boolean) => void }
+
+const SUFIJO = { g: 'g', ml: 'ml', unidad: 'u' } as const
+
+export function FormCompra({ insumo, alTerminar, alCambiarEnvio }: Props) {
+  const refrescar = useRefrescarStock()
+  const [cantidad, setCantidad] = useState<number | null>(null)
+  const [motivo, setMotivo] = useState('')
+  const { enviando, error, enviar } = useEnvio(alCambiarEnvio)
+  const valida = cantidad !== null && cantidad > 0
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!valida || cantidad === null) return
+        void enviar(
+          async () => {
+            await registrarCompra(insumo.insumoId, cantidad, motivo)
+            await refrescar()
+          },
+          alTerminar,
+        )
+      }}
+    >
+      <p className="text-xl font-bold">{insumo.nombre}</p>
+      <CampoNumero
+        valor={cantidad}
+        alCambiar={setCantidad}
+        etiqueta="Cantidad comprada"
+        sufijo={insumo.unidad ? SUFIJO[insumo.unidad] : undefined}
+      />
+      <div className="flex flex-col gap-1">
+        <label htmlFor="compra-nota" className="font-bold text-marca-oscuro">Nota (opcional)</label>
+        <input
+          id="compra-nota"
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          className="min-h-[48px] rounded-xl border-2 border-panel px-3 text-lg focus:border-marca focus:outline-none"
+        />
+      </div>
+      {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+      <Boton type="submit" tamano="grande" disabled={!valida || enviando}>
+        {enviando ? 'Guardando…' : 'Cargar compra'}
+      </Boton>
+    </form>
+  )
+}

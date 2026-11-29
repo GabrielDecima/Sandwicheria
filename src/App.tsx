@@ -4,6 +4,7 @@ import { LoginPage } from './auth/LoginPage'
 import { RequiereRol } from './auth/RequiereRol'
 import { CajaPage } from './features/caja/CajaPage'
 import { CierreCaja } from './features/caja/CierreCaja'
+import { StockPage } from './features/stock/StockPage'
 import { Layout } from './ui/Layout'
 import { Pendiente } from './ui/Pendiente'
 
@@ -25,7 +26,7 @@ export default function App() {
           >
             <Route path="/caja" element={<CajaPage />} />
             <Route path="/caja/cierre" element={<CierreCaja />} />
-            <Route path="/stock" element={<Pendiente titulo="Stock" />} />
+            <Route path="/stock" element={<StockPage />} />
             <Route path="/ventas" element={<Pendiente titulo="Ventas" />} />
             <Route path="/ventas/:id" element={<Pendiente titulo="Detalle de venta" />} />
             <Route

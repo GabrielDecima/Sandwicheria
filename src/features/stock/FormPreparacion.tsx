@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { registrarPreparacion, useRefrescarStock, type Preparado } from '../../api/stock'
+import { Boton } from '../../ui/Boton'
+import { CampoNumero } from '../../ui/CampoNumero'
+import { useEnvio } from './useEnvio'
+
+type Props = { producto: Preparado; alTerminar: () => void; alCambiarEnvio?: (enviando: boolean) => void }
+
+export function FormPreparacion({ producto, alTerminar, alCambiarEnvio }: Props) {
+  const refrescar = useRefrescarStock()
+  const [cantidad, setCantidad] = useState<number | null>(null)
+  const { enviando, error, enviar } = useEnvio(alCambiarEnvio)
+  const valida = cantidad !== null && Number.isInteger(cantidad) && cantidad >= 1
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!valida || cantidad === null) return
+        void enviar(
+          async () => {
+            await registrarPreparacion(producto.productoId, cantidad)
+            await refrescar()
+          },
+          alTerminar,
+        )
+      }}
+    >
+      <p className="text-xl font-bold">{producto.nombre}</p>
+      <CampoNumero valor={cantidad} alCambiar={setCantidad} etiqueta="Cantidad" sufijo="u" />
+      <p className="text-base text-marca-oscuro">Descuenta de los insumos lo que lleva la receta.</p>
+      {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+      <Boton type="submit" tamano="grande" disabled={!valida || enviando}>
+        {enviando ? 'Guardando…' : 'Registrar preparación'}
+      </Boton>
+    </form>
+  )
+}
