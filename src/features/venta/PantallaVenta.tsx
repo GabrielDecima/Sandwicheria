@@ -23,19 +23,33 @@ type Dialogo = 'descuento' | 'cobro' | null
 export function PantallaVenta() {
   const qc = useQueryClient()
   const catalogo = useCatalogo()
-  const [pedido, setPedido] = useState<Pedido>(leerPedidoGuardado)
+  const [guardado] = useState(leerPedidoGuardado)
+  const [pedido, setPedido] = useState<Pedido>(guardado.pedido)
   const [lineaEditada, setLineaEditada] = useState<string | null>(null)
   const [dialogo, setDialogo] = useState<Dialogo>(null)
   const [enviando, setEnviando] = useState(false)
   const [errorCobro, setErrorCobro] = useState<ErrorCobro>(null)
   const [ventaOk, setVentaOk] = useState<number | null>(null)
+  // Si el pedido cambió mientras se cobraba, se avisa qué se cobró y el pedido queda para revisar.
+  const [avisoVenta, setAvisoVenta] = useState<string | null>(null)
   const [hojaAbierta, setHojaAbierta] = useState(false)
   // Candado síncrono contra el doble toque: el estado `enviando` tarda un render en deshabilitar el botón.
   const enviandoRef = useRef(false)
   // client_uuid del último intento fallido y el pedido exacto que se mandó: si el pedido no cambió, se reutiliza.
-  const intentoRef = useRef<{ pedido: Pedido; uuid: string } | null>(null)
+  // Se guarda junto al pedido, así un reintento después de recargar usa el mismo uuid (no duplica la venta).
+  const intentoRef = useRef<{ pedido: Pedido; uuid: string } | null>(
+    guardado.uuidIntento ? { pedido: guardado.pedido, uuid: guardado.uuidIntento } : null,
+  )
+  const uuidVigente = (p: Pedido) => (intentoRef.current?.pedido === p ? intentoRef.current.uuid : null)
 
-  useEffect(() => guardarPedido(pedido), [pedido])
+  // Pedido vigente para leer después de un await (el de la closure es el del momento del toque).
+  const pedidoActual = useRef(pedido)
+  useEffect(() => {
+    pedidoActual.current = pedido
+  }, [pedido])
+
+  // Cualquier cambio del pedido descarta el uuid del intento anterior (deja de coincidir la referencia).
+  useEffect(() => guardarPedido(pedido, uuidVigente(pedido)), [pedido])
 
   useEffect(() => {
     if (ventaOk === null) return
@@ -61,7 +75,11 @@ export function PantallaVenta() {
           setErrorCobro({ mensaje: `${mensaje} ${mensajeError(e)} Sacamos el cupón del pedido.`, sinCaja: false })
         }
       }
-      setPedido((p) => aplicarDescuento(actualizarProductos(p, cat.productos), descuento))
+      setPedido((p) => {
+        const base = actualizarProductos(p, cat.productos)
+        // Si el descuento cambió mientras tanto, manda el cambio del cajero.
+        return p.descuento === enviado.descuento ? aplicarDescuento(base, descuento) : base
+      })
     } catch (e) {
       setErrorCobro({ mensaje: mensajeError(e), sinCaja: false })
     }
@@ -73,15 +91,23 @@ export function PantallaVenta() {
     setEnviando(true)
     setErrorCobro(null)
     const enviado = pedido
-    const uuid = intentoRef.current?.pedido === enviado ? intentoRef.current.uuid : nuevoUuid()
+    const uuid = uuidVigente(enviado) ?? nuevoUuid()
     intentoRef.current = { pedido: enviado, uuid }
+    // Antes de mandar: si la respuesta se pierde y se recarga, el reintento reutiliza este uuid.
+    guardarPedido(enviado, uuid)
     try {
       const venta = await registrarVenta(aPayloadVenta(enviado, { clientUuid: uuid, ...datos }))
       intentoRef.current = null
-      setPedido(pedidoVacio())
+      // Se vacía solo lo que se mandó: si el pedido cambió durante el envío, queda para revisar.
+      const cambio = pedidoActual.current !== enviado
+      setPedido((p) => (p === enviado ? pedidoVacio() : p))
       setDialogo(null)
       setHojaAbierta(false)
-      setVentaOk(venta.numero)
+      if (cambio) {
+        setAvisoVenta(
+          `Venta #${venta.numero} registrada por ${formatearPesos(venta.total)}. El pedido cambió mientras se cobraba: revisalo y sacá lo que ya se cobró antes de cobrar de nuevo.`,
+        )
+      } else setVentaOk(venta.numero)
       // Los preparados vienen con el catálogo: la venta pudo haberlos descontado.
       void qc.invalidateQueries({ queryKey: CATALOGO_KEY })
     } catch (e) {
@@ -100,7 +126,8 @@ export function PantallaVenta() {
   }
 
   if (catalogo.isLoading) return <p className="text-xl">Cargando productos…</p>
-  if (catalogo.isError || !catalogo.data)
+  // Solo sin datos se reemplaza la pantalla: un refresco fallido (con datos viejos) se avisa sin cortar la venta.
+  if (!catalogo.data)
     return (
       <div className="flex flex-col items-start gap-3">
         <p role="alert" className="text-xl font-bold text-peligro">
@@ -114,6 +141,26 @@ export function PantallaVenta() {
 
   return (
     <div className="grid gap-4 pb-28 lg:grid-cols-3 lg:items-start lg:pb-0">
+      {(avisoVenta || catalogo.isError) && (
+        <div className="flex flex-col gap-2 lg:col-span-3">
+          {avisoVenta && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-miga p-3 text-lg font-bold text-tinta">
+              <span>{avisoVenta}</span>
+              <Boton variante="secundario" onClick={() => setAvisoVenta(null)}>
+                Entendido
+              </Boton>
+            </div>
+          )}
+          {catalogo.isError && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+              <span>No pudimos actualizar los productos. {mensajeError(catalogo.error)}</span>
+              <Boton variante="secundario" onClick={() => void catalogo.refetch()}>
+                Reintentar
+              </Boton>
+            </div>
+          )}
+        </div>
+      )}
       <div className="lg:col-span-2">
         <GrillaProductos
           categorias={categorias}

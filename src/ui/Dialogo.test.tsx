@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { Dialogo } from './Dialogo'
@@ -28,6 +28,22 @@ describe('Dialogo', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
     await new Promise((r) => setTimeout(r, 0))
     expect(alCerrar).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Dialogo bloqueado', () => {
+  it('no deja cerrar con el botón ni con Esc', () => {
+    const alCerrar = vi.fn()
+    render(
+      <Dialogo abierto alCerrar={alCerrar} titulo="Cobrar" bloqueado>
+        contenido
+      </Dialogo>,
+    )
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeDisabled()
+    const cancel = new Event('cancel', { cancelable: true })
+    fireEvent(screen.getByRole('dialog'), cancel)
+    expect(cancel.defaultPrevented).toBe(true)
+    expect(alCerrar).not.toHaveBeenCalled()
   })
 })
 

@@ -355,3 +355,80 @@ test('el pedido sobrevive a desmontar la pantalla', async () => {
   )
   expect(total()).toHaveTextContent('$ 3.000')
 })
+
+test('mientras la venta está pendiente no se cierra el cobro, y lo agregado en ese tiempo no se pierde', async () => {
+  let resolver: (v: { id: string; numero: number; total: number }) => void = () => {}
+  vi.mocked(ventas.registrarVenta).mockImplementation(() => new Promise((r) => (resolver = r)))
+  montar()
+  await armarCaso()
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  expect(within(dialogo()).getByRole('button', { name: 'Cerrar' })).toBeDisabled()
+  // Aunque el diálogo bloquea, si el pedido cambia durante el envío no se debe vaciar.
+  await tocarProducto(/Gaseosa/)
+  expect(total()).toHaveTextContent('$ 10.000')
+  await act(async () => resolver({ id: 'v1', numero: 12, total: 8500 }))
+  expect(await screen.findByText(/Venta #12 registrada por \$ 8\.500/)).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toHaveTextContent(/El pedido cambió/)
+  expect(total()).toHaveTextContent('$ 10.000')
+})
+
+test('si falla un refresco del catálogo, la pantalla sigue usable y avisa', async () => {
+  vi.mocked(catalogo.obtenerCatalogo).mockResolvedValueOnce(cat()).mockRejectedValue(new TypeError('Failed to fetch'))
+  montar()
+  await armarCaso()
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  await screen.findByText('Venta #12 registrada')
+  expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos actualizar los productos.*Sin conexión/)
+  expect(screen.getByRole('region', { name: 'Productos' })).toBeInTheDocument()
+  expect(panel()).toBeInTheDocument()
+})
+
+test('el client_uuid del intento fallido sobrevive a remontar la pantalla', async () => {
+  vi.mocked(ventas.registrarVenta)
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce({ id: 'v1', numero: 12, total: 8500 })
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const pantalla = () => (
+    <QueryClientProvider client={qc}>
+      <PantallaVenta />
+    </QueryClientProvider>
+  )
+  const { unmount } = render(pantalla())
+  await armarCaso()
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  await within(dialogo()).findByRole('alert')
+  unmount()
+  render(pantalla())
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  await screen.findByText('Venta #12 registrada')
+  const [a, b] = vi.mocked(ventas.registrarVenta).mock.calls.map((c) => c[0].client_uuid)
+  expect(b).toBe(a)
+})
+
+test('si el pedido cambia después de un intento fallido y remontar, usa otro client_uuid', async () => {
+  vi.mocked(ventas.registrarVenta).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const pantalla = () => (
+    <QueryClientProvider client={qc}>
+      <PantallaVenta />
+    </QueryClientProvider>
+  )
+  const { unmount } = render(pantalla())
+  await armarCaso()
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  await within(dialogo()).findByRole('alert')
+  unmount()
+  render(pantalla())
+  await userEvent.click(await screen.findByRole('tab', { name: 'Bebidas' }))
+  await tocarProducto(/Gaseosa/)
+  await abrirCobroEfectivo()
+  await userEvent.click(confirmar())
+  await waitFor(() => expect(ventas.registrarVenta).toHaveBeenCalledTimes(2))
+  const [a, b] = vi.mocked(ventas.registrarVenta).mock.calls.map((c) => c[0].client_uuid)
+  expect(b).not.toBe(a)
+})

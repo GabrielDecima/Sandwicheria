@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { borrarPedidoGuardado } from '../features/venta/pedidoGuardado'
 import { mensajeError } from '../lib/errores'
 import { supabase } from '../lib/supabase'
 import { usuarioAEmail } from './usuario'
@@ -17,6 +18,12 @@ type Sesion = {
 
 const Contexto = createContext<Sesion | null>(null)
 
+/** Cierra la sesión y borra el pedido guardado en la pestaña: en una tablet compartida no pasa al próximo usuario. */
+async function salir() {
+  borrarPedidoGuardado()
+  await supabase.auth.signOut()
+}
+
 /** Devuelve el perfil activo; si no existe o está inactivo, cierra la sesión y devuelve null. */
 async function cargarPerfil(id: string): Promise<Perfil | null> {
   const { data, error } = await supabase
@@ -26,7 +33,7 @@ async function cargarPerfil(id: string): Promise<Perfil | null> {
     .maybeSingle()
   if (error) throw error
   if (!data || !data.activo) {
-    await supabase.auth.signOut()
+    await salir()
     return null
   }
   return { id: data.id, usuario: data.usuario, nombre: data.nombre, rol: data.rol }
@@ -81,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const cerrarSesion = useCallback(async () => {
-    await supabase.auth.signOut()
+    await salir()
     setPerfil(null)
     setErrorSesion(null)
   }, [])

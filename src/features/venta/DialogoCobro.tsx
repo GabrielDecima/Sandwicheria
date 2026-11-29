@@ -30,7 +30,8 @@ const ATAJOS = [1000, 2000, 5000, 10000, 20000]
 
 export function DialogoCobro({ abierto, alCerrar, ...resto }: Props) {
   return (
-    <Dialogo abierto={abierto} alCerrar={alCerrar} titulo="Cobrar">
+    // Con la venta en curso no se cierra: el cajero no puede tocar el pedido hasta saber cómo terminó.
+    <Dialogo abierto={abierto} alCerrar={alCerrar} titulo="Cobrar" bloqueado={resto.enviando}>
       <Contenido {...resto} />
     </Dialogo>
   )
