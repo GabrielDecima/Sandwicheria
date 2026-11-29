@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { CATALOGO_KEY, obtenerCatalogo, useCatalogo } from '../../api/catalogo'
+import { CAJA_ACTUAL_KEY } from '../../api/caja'
+import { registrarVenta, validarCupon } from '../../api/ventas'
+import {
+  actualizarProductos, agregarProducto, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales,
+  cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, type DescuentoPedido, type Pedido,
+} from '../../domain/pedido'
+import { formatearPesos } from '../../lib/dinero'
+import { esError, mensajeError } from '../../lib/errores'
+import { nuevoUuid } from '../../lib/uuid'
+import { Boton } from '../../ui/Boton'
+import { DialogoCobro, type DatosCobro, type ErrorCobro } from './DialogoCobro'
+import { DialogoDescuento } from './DialogoDescuento'
+import { EditorLinea } from './EditorLinea'
+import { GrillaProductos } from './GrillaProductos'
+import { PanelPedido } from './PanelPedido'
+import { guardarPedido, leerPedidoGuardado } from './pedidoGuardado'
+
+type Dialogo = 'descuento' | 'cobro' | null
+
+export function PantallaVenta() {
+  const qc = useQueryClient()
+  const catalogo = useCatalogo()
+  const [pedido, setPedido] = useState<Pedido>(leerPedidoGuardado)
+  const [lineaEditada, setLineaEditada] = useState<string | null>(null)
+  const [dialogo, setDialogo] = useState<Dialogo>(null)
+  const [enviando, setEnviando] = useState(false)
+  const [errorCobro, setErrorCobro] = useState<ErrorCobro>(null)
+  const [ventaOk, setVentaOk] = useState<number | null>(null)
+  const [hojaAbierta, setHojaAbierta] = useState(false)
+  // Candado síncrono contra el doble toque: el estado `enviando` tarda un render en deshabilitar el botón.
+  const enviandoRef = useRef(false)
+  // client_uuid del último intento fallido y el pedido exacto que se mandó: si el pedido no cambió, se reutiliza.
+  const intentoRef = useRef<{ pedido: Pedido; uuid: string } | null>(null)
+
+  useEffect(() => guardarPedido(pedido), [pedido])
+
+  useEffect(() => {
+    if (ventaOk === null) return
+    const t = setTimeout(() => setVentaOk(null), 2000)
+    return () => clearTimeout(t)
+  }, [ventaOk])
+
+  const totales = calcularTotales(pedido)
+  const linea = pedido.lineas.find((l) => l.key === lineaEditada) ?? null
+  const cantidadItems = pedido.lineas.reduce((acc, l) => acc + l.cantidad, 0)
+
+  /** Tras TOTAL_CAMBIO: trae el catálogo nuevo, cambia los productos de las líneas y revalida el cupón. */
+  async function refrescarPrecios(enviado: Pedido, mensaje: string) {
+    try {
+      const cat = await qc.fetchQuery({ queryKey: CATALOGO_KEY, queryFn: obtenerCatalogo, staleTime: 0 })
+      let descuento: DescuentoPedido = enviado.descuento
+      if (descuento?.tipo === 'cupon') {
+        try {
+          const c = await validarCupon(descuento.codigo)
+          descuento = { ...descuento, modo: c.modo, valor: c.valor }
+        } catch (e) {
+          descuento = null
+          setErrorCobro({ mensaje: `${mensaje} ${mensajeError(e)} Sacamos el cupón del pedido.`, sinCaja: false })
+        }
+      }
+      setPedido((p) => aplicarDescuento(actualizarProductos(p, cat.productos), descuento))
+    } catch (e) {
+      setErrorCobro({ mensaje: mensajeError(e), sinCaja: false })
+    }
+  }
+
+  async function confirmar(datos: DatosCobro) {
+    if (enviandoRef.current) return
+    enviandoRef.current = true
+    setEnviando(true)
+    setErrorCobro(null)
+    const enviado = pedido
+    const uuid = intentoRef.current?.pedido === enviado ? intentoRef.current.uuid : nuevoUuid()
+    intentoRef.current = { pedido: enviado, uuid }
+    try {
+      const venta = await registrarVenta(aPayloadVenta(enviado, { clientUuid: uuid, ...datos }))
+      intentoRef.current = null
+      setPedido(pedidoVacio())
+      setDialogo(null)
+      setHojaAbierta(false)
+      setVentaOk(venta.numero)
+      // Los preparados vienen con el catálogo: la venta pudo haberlos descontado.
+      void qc.invalidateQueries({ queryKey: CATALOGO_KEY })
+    } catch (e) {
+      const mensaje = mensajeError(e)
+      setErrorCobro({ mensaje, sinCaja: esError(e, 'SIN_CAJA_ABIERTA') })
+      if (esError(e, 'TOTAL_CAMBIO')) await refrescarPrecios(enviado, mensaje)
+    } finally {
+      enviandoRef.current = false
+      setEnviando(false)
+    }
+  }
+
+  function abrirCobro() {
+    setErrorCobro(null)
+    setDialogo('cobro')
+  }
+
+  if (catalogo.isLoading) return <p className="text-xl">Cargando productos…</p>
+  if (catalogo.isError || !catalogo.data)
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-xl font-bold text-peligro">
+          {mensajeError(catalogo.error)}
+        </p>
+        <Boton onClick={() => void catalogo.refetch()}>Reintentar</Boton>
+      </div>
+    )
+
+  const { categorias, productos, mediosPago, preparados } = catalogo.data
+
+  return (
+    <div className="grid gap-4 pb-28 lg:grid-cols-3 lg:items-start lg:pb-0">
+      <div className="lg:col-span-2">
+        <GrillaProductos
+          categorias={categorias}
+          productos={productos}
+          preparados={preparados}
+          alElegir={(p) => setPedido((actual) => agregarProducto(actual, p))}
+        />
+      </div>
+
+      {/* En pantallas chicas el pedido es una hoja inferior que se abre desde la barra. */}
+      {hojaAbierta && (
+        <div aria-hidden="true" className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setHojaAbierta(false)} />
+      )}
+      <aside
+        className={`${
+          hojaAbierta ? 'fixed inset-x-0 bottom-0 z-30 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-panel p-2 shadow-2xl' : 'hidden'
+        } lg:sticky lg:top-4 lg:z-auto lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}
+      >
+        <div className="mb-2 flex justify-center lg:hidden">
+          <Boton variante="secundario" onClick={() => setHojaAbierta(false)}>
+            Ocultar pedido
+          </Boton>
+        </div>
+        <PanelPedido
+          pedido={pedido}
+          alTocarLinea={setLineaEditada}
+          alAbrirDescuento={() => setDialogo('descuento')}
+          alCobrar={abrirCobro}
+        />
+      </aside>
+
+      {!hojaAbierta && (
+        <button
+          type="button"
+          onClick={() => setHojaAbierta(true)}
+          className="fixed inset-x-2 bottom-[84px] z-20 flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-marca-oscuro px-5 text-white shadow-xl active:scale-[0.98] lg:hidden"
+        >
+          <span className="text-[22px] font-extrabold">
+            Ver pedido{cantidadItems > 0 && <span className="ml-2 rounded-full bg-miga px-2 text-tinta">{cantidadItems}</span>}
+          </span>
+          <span className="text-3xl font-extrabold tabular-nums">{formatearPesos(totales.total)}</span>
+        </button>
+      )}
+
+      <EditorLinea
+        linea={linea}
+        alCerrar={() => setLineaEditada(null)}
+        alCambiarCantidad={(n) => linea && setPedido((p) => cambiarCantidad(p, linea.key, Math.max(1, Math.trunc(n))))}
+        alAlternarQuitar={(prod, insumo) => linea && setPedido((p) => alternarQuitar(p, linea.key, prod, insumo))}
+        alCambiarExtra={(prod, extra, n) => linea && setPedido((p) => cambiarExtra(p, linea.key, prod, extra, Math.trunc(n)))}
+        alEliminar={() => {
+          if (linea) setPedido((p) => eliminarLinea(p, linea.key))
+          setLineaEditada(null)
+        }}
+      />
+      <DialogoDescuento
+        abierto={dialogo === 'descuento'}
+        descuento={pedido.descuento}
+        alAplicar={(d) => {
+          setPedido((p) => aplicarDescuento(p, d))
+          setDialogo(null)
+        }}
+        alQuitar={() => {
+          setPedido((p) => aplicarDescuento(p, null))
+          setDialogo(null)
+        }}
+        alCerrar={() => setDialogo(null)}
+      />
+      <DialogoCobro
+        abierto={dialogo === 'cobro'}
+        total={totales.total}
+        mediosPago={mediosPago}
+        enviando={enviando}
+        error={errorCobro}
+        alConfirmar={(d) => void confirmar(d)}
+        // Al no haber caja, la página de caja muestra la apertura; el pedido queda guardado.
+        alIrAAbrirCaja={() => void qc.invalidateQueries({ queryKey: CAJA_ACTUAL_KEY })}
+        alCerrar={() => setDialogo(null)}
+      />
+
+      {ventaOk !== null && (
+        <div
+          role="status"
+          className="fixed inset-x-0 top-6 z-50 mx-auto w-fit rounded-2xl bg-exito px-8 py-5 text-3xl font-extrabold text-white shadow-2xl motion-safe:animate-pulso"
+        >
+          Venta #{ventaOk} registrada
+        </div>
+      )}
+    </div>
+  )
+}

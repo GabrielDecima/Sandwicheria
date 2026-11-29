@@ -12,6 +12,13 @@
   --color-panel: #E6ECF7;
   --color-tinta: #0E0E0E;
   --font-sans: "Nunito", system-ui, sans-serif;
+
+  /* Pulso breve cuando cambia un monto (subtotal/total del pedido). */
+  --animate-pulso: pulso 280ms ease-out;
+  @keyframes pulso {
+    0% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
 }
 
 html {

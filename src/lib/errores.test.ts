@@ -1,4 +1,4 @@
-import { mensajeError } from './errores'
+import { esError, mensajeError } from './errores'
 
 const CODIGOS = [
   'NO_AUTORIZADO', 'CAJA_YA_ABIERTA', 'SIN_CAJA_ABIERTA', 'CAJA_NO_ABIERTA', 'PEDIDO_VACIO',
@@ -37,5 +37,13 @@ describe('mensajeError', () => {
     expect(mensajeError(new Error('algo raro'))).toBe(GENERICO)
     expect(mensajeError(null)).toBe(GENERICO)
     expect(mensajeError(42)).toBe(GENERICO)
+  })
+})
+
+describe('esError', () => {
+  it('reconoce el código dentro del mensaje', () => {
+    expect(esError({ message: 'P0001: TOTAL_CAMBIO' }, 'TOTAL_CAMBIO')).toBe(true)
+    expect(esError(new Error('SIN_CAJA_ABIERTA'), 'TOTAL_CAMBIO')).toBe(false)
+    expect(esError(null, 'TOTAL_CAMBIO')).toBe(false)
   })
 })

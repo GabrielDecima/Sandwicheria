@@ -8,7 +8,14 @@ import { Dialogo } from '../../ui/Dialogo'
 import { Monto } from '../../ui/Monto'
 import { Tarjeta } from '../../ui/Tarjeta'
 
-export function AperturaCaja({ alFallar }: { alFallar?: (mensaje: string) => void }) {
+type Props = {
+  /** Se llama si abrir falla, con el texto mostrado y el error original. */
+  alFallar?: (mensaje: string, error: unknown) => void
+  /** Se llama cuando la caja se abrió bien. */
+  alAbrir?: () => void
+}
+
+export function AperturaCaja({ alFallar, alAbrir }: Props) {
   const qc = useQueryClient()
   const [efectivo, setEfectivo] = useState<number | null>(null)
   const [confirmando, setConfirmando] = useState(false)
@@ -22,11 +29,12 @@ export function AperturaCaja({ alFallar }: { alFallar?: (mensaje: string) => voi
     try {
       await abrirCaja(efectivo)
       setConfirmando(false)
+      alAbrir?.()
     } catch (e) {
       setConfirmando(false)
       const mensaje = mensajeError(e)
       setError(mensaje)
-      alFallar?.(mensaje)
+      alFallar?.(mensaje, e)
     } finally {
       setEnviando(false)
       // Éxito o CAJA_YA_ABIERTA: en ambos casos hay que releer el estado real de la caja.

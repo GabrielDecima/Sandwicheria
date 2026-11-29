@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  agregarProducto, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales, calcularVuelto,
+  actualizarProductos, agregarProducto, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales, calcularVuelto,
   cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, precioUnitario, subtotalLinea,
   type ProductoCatalogo,
 } from './pedido'
@@ -135,5 +135,15 @@ describe('pedido', () => {
     expect(out.total_esperado).toBe(1400)
     expect(out.paga_con).toBeNull()
     expect(out.cliente).toBeNull()
+  })
+
+  test('actualizarProductos cambia la versión del producto y conserva cantidad y mods', () => {
+    let p = agregarProducto(agregarProducto(pedidoVacio(), jyq), gas)
+    p = cambiarExtra(p, p.lineas[0].key, 'jyq', 'qx', 1)
+    const nuevo = actualizarProductos(p, [{ ...jyq, precio: 3200 }])
+    expect(nuevo.lineas[0].producto.precio).toBe(3200)
+    expect(nuevo.lineas[0].mods).toEqual(p.lineas[0].mods)
+    expect(nuevo.lineas[1].producto).toBe(gas)
+    expect(calcularTotales(nuevo).total).toBe(3700 + 1500)
   })
 })

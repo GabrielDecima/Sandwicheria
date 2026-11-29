@@ -48,3 +48,8 @@ export function mensajeError(e: unknown): string {
   if (/failed to fetch|networkerror|fetch failed/i.test(texto)) return SIN_CONEXION
   return GENERICO
 }
+
+/** ¿El error trae este código de negocio? (mismo criterio que `mensajeError`: el código aparece en el texto). */
+export function esError(e: unknown, codigo: string): boolean {
+  return textoDe(e).includes(codigo)
+}

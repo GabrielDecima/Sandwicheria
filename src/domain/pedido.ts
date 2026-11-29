@@ -143,3 +143,9 @@ export function aPayloadVenta(
     total_esperado: calcularTotales(p).total,
   }
 }
+
+/** Cambia el producto de cada línea por su versión nueva del catálogo (mismo id); las demás quedan igual. */
+export function actualizarProductos(p: Pedido, productos: ProductoCatalogo[]): Pedido {
+  const porId = new Map(productos.map((x) => [x.id, x]))
+  return { ...p, lineas: p.lineas.map((l) => ({ ...l, producto: porId.get(l.producto.id) ?? l.producto })) }
+}
