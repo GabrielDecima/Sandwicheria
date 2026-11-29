@@ -2,6 +2,8 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
 import { RequiereRol } from './auth/RequiereRol'
+import { CajaPage } from './features/caja/CajaPage'
+import { CierreCaja } from './features/caja/CierreCaja'
 import { Layout } from './ui/Layout'
 import { Pendiente } from './ui/Pendiente'
 
@@ -21,8 +23,8 @@ export default function App() {
               </RequiereRol>
             }
           >
-            <Route path="/caja" element={<Pendiente titulo="Caja" />} />
-            <Route path="/caja/cierre" element={<Pendiente titulo="Cierre de caja" />} />
+            <Route path="/caja" element={<CajaPage />} />
+            <Route path="/caja/cierre" element={<CierreCaja />} />
             <Route path="/stock" element={<Pendiente titulo="Stock" />} />
             <Route path="/ventas" element={<Pendiente titulo="Ventas" />} />
             <Route path="/ventas/:id" element={<Pendiente titulo="Detalle de venta" />} />

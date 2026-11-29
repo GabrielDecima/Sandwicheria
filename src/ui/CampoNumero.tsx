@@ -11,6 +11,14 @@ export function CampoNumero({ valor, alCambiar, etiqueta, sufijo }: Props) {
   const id = useId()
   const [texto, setTexto] = useState(valor === null ? '' : String(valor).replace('.', ','))
 
+  // Si el padre cambia `valor` por su cuenta, el texto se actualiza; lo que el usuario tipea no se pisa.
+  const [valorPrevio, setValorPrevio] = useState(valor)
+  if (valor !== valorPrevio) {
+    setValorPrevio(valor)
+    const n = parseFloat(texto.replace(',', '.'))
+    if ((Number.isNaN(n) ? null : n) !== valor) setTexto(valor === null ? '' : String(valor).replace('.', ','))
+  }
+
   function cambiar(nuevo: string) {
     if (!/^\d*[.,]?\d*$/.test(nuevo)) return
     setTexto(nuevo)
