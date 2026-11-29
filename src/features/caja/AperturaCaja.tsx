@@ -8,7 +8,7 @@ import { Dialogo } from '../../ui/Dialogo'
 import { Monto } from '../../ui/Monto'
 import { Tarjeta } from '../../ui/Tarjeta'
 
-export function AperturaCaja() {
+export function AperturaCaja({ alFallar }: { alFallar?: (mensaje: string) => void }) {
   const qc = useQueryClient()
   const [efectivo, setEfectivo] = useState<number | null>(null)
   const [confirmando, setConfirmando] = useState(false)
@@ -24,7 +24,9 @@ export function AperturaCaja() {
       setConfirmando(false)
     } catch (e) {
       setConfirmando(false)
-      setError(mensajeError(e))
+      const mensaje = mensajeError(e)
+      setError(mensaje)
+      alFallar?.(mensaje)
     } finally {
       setEnviando(false)
       // Éxito o CAJA_YA_ABIERTA: en ambos casos hay que releer el estado real de la caja.

@@ -110,4 +110,13 @@ describe('CierreCaja', () => {
     await confirmarCierre()
     expect(await screen.findByRole('alert')).toHaveTextContent('La caja no está abierta')
   })
+
+  it('no deja cerrar si se borra la cantidad de un sobrante', async () => {
+    montar()
+    await contar('13000')
+    await userEvent.clear(screen.getByLabelText('JyQ'))
+    expect(screen.getByRole('button', { name: 'Cerrar caja' })).toBeDisabled()
+    expect(screen.getByRole('alert')).toHaveTextContent('Revisá las cantidades')
+    expect(api.cerrarCaja).not.toHaveBeenCalled()
+  })
 })

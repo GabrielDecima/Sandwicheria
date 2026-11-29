@@ -33,7 +33,7 @@ function ResumenFinal({ resumen }: { resumen: ResumenCaja }) {
     <Tarjeta className="mx-auto flex max-w-xl flex-col gap-4">
       <h1 className="text-3xl font-extrabold text-marca-oscuro">Caja cerrada</h1>
       <Diferencia diferencia={resumen.diferencia ?? 0} />
-      <dl className="flex flex-col gap-1 text-xl">
+      <dl className="flex flex-col gap-1 text-2xl">
         <div className="flex justify-between"><dt>Ventas ({resumen.cantidadVentas})</dt><dd className="font-bold">{formatearPesos(resumen.totalVentas)}</dd></div>
         <div className="flex justify-between"><dt>Efectivo esperado</dt><dd className="font-bold">{formatearPesos(resumen.efectivoEsperado)}</dd></div>
         <div className="flex justify-between"><dt>Efectivo contado</dt><dd className="font-bold">{formatearPesos(resumen.efectivoContado ?? 0)}</dd></div>
@@ -85,6 +85,10 @@ export function CierreCaja() {
     accion: 'descartar',
     ...ediciones[id],
   })
+  const cantidadInvalida = sobrantes.some((p) => {
+    const c = editado(p.productoId, p.disponibles).cantidad
+    return c === null || !Number.isInteger(c)
+  })
   const diferencia = contado === null ? null : contado - resumen.efectivoEsperado
 
   function editar(id: string, cambio: Partial<Edicion>) {
@@ -92,12 +96,12 @@ export function CierreCaja() {
   }
 
   async function cerrar() {
-    if (contado === null) return
+    if (contado === null || cantidadInvalida) return
     setEnviando(true)
     setError(null)
     const payload: Sobrante[] = sobrantes.map((p) => {
       const ed = editado(p.productoId, p.disponibles)
-      return { producto_id: p.productoId, cantidad_real: Math.max(0, Math.round(ed.cantidad ?? 0)), accion: ed.accion }
+      return { producto_id: p.productoId, cantidad_real: ed.cantidad ?? 0, accion: ed.accion }
     })
     try {
       const r = await cerrarCaja(caja.data!.id, contado, payload)
@@ -119,7 +123,7 @@ export function CierreCaja() {
 
       <Tarjeta className="flex flex-col gap-3">
         <h2 className="text-2xl font-extrabold text-marca-oscuro">Ventas del turno</h2>
-        <ul className="flex flex-col gap-1 text-xl">
+        <ul className="flex flex-col gap-1 text-2xl">
           {resumen.porMedio.map((m) => (
             <li key={m.medioPagoId} className="flex justify-between">
               <span>{m.nombre} ({m.cantidad})</span>
@@ -128,7 +132,7 @@ export function CierreCaja() {
           ))}
           {resumen.porMedio.length === 0 && <li>Todavía no hubo ventas.</li>}
         </ul>
-        <div className="flex justify-between border-t border-panel pt-2 text-xl">
+        <div className="flex justify-between border-t border-panel pt-2 text-2xl">
           <span>Total vendido</span>
           <span className="font-extrabold">{formatearPesos(resumen.totalVentas)}</span>
         </div>
@@ -137,7 +141,7 @@ export function CierreCaja() {
       <Tarjeta className="flex flex-col gap-3">
         <p className="text-xl">Efectivo esperado en caja</p>
         <Monto valor={resumen.efectivoEsperado} tamano="xl" className="text-marca-oscuro" />
-        <p className="text-base">Inicial {formatearPesos(resumen.efectivoInicial)} + ventas en efectivo {formatearPesos(resumen.ventasEfectivo)}</p>
+        <p className="text-2xl">Inicial {formatearPesos(resumen.efectivoInicial)} + ventas en efectivo {formatearPesos(resumen.ventasEfectivo)}</p>
         <CampoNumero etiqueta="Efectivo contado" sufijo="pesos" valor={contado} alCambiar={setContado} />
         <div aria-live="polite" className="min-h-[48px]">
           {diferencia !== null && <Diferencia diferencia={diferencia} />}
@@ -178,9 +182,14 @@ export function CierreCaja() {
         </Tarjeta>
       )}
 
+      {cantidadInvalida && (
+        <p role="alert" className="text-lg font-bold text-peligro">
+          Revisá las cantidades de los preparados: tienen que ser números enteros.
+        </p>
+      )}
       {error && <p role="alert" className="rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">{error}</p>}
 
-      <Boton tamano="grande" variante="peligro" disabled={contado === null} onClick={() => setConfirmando(true)}>
+      <Boton tamano="grande" variante="peligro" disabled={contado === null || cantidadInvalida} onClick={() => setConfirmando(true)}>
         Cerrar caja
       </Boton>
 
