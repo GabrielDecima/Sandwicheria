@@ -5,10 +5,16 @@ import { RequiereRol } from './auth/RequiereRol'
 import { CajaPage } from './features/caja/CajaPage'
 import { CierreCaja } from './features/caja/CierreCaja'
 import { StockPage } from './features/stock/StockPage'
+import { AdminLayout } from './features/admin/AdminLayout'
+import { CategoriasAdmin } from './features/admin/CategoriasAdmin'
+import { CuponesAdmin } from './features/admin/CuponesAdmin'
+import { ExtrasAdmin } from './features/admin/ExtrasAdmin'
+import { InsumosAdmin } from './features/admin/InsumosAdmin'
+import { MediosPagoAdmin } from './features/admin/MediosPagoAdmin'
+import { ProductosAdmin } from './features/admin/ProductosAdmin'
 import { Layout } from './ui/Layout'
 import { Pendiente } from './ui/Pendiente'
 
-const ADMIN = ['categorias', 'insumos', 'extras', 'productos', 'cupones', 'medios-pago', 'usuarios']
 
 // Cada ruta usa <Pendiente>; las tareas siguientes reemplazan el element por la pantalla real.
 export default function App() {
@@ -36,9 +42,16 @@ export default function App() {
                 </RequiereRol>
               }
             >
-              {ADMIN.map((s) => (
-                <Route key={s} path={`/admin/${s}`} element={<Pendiente titulo={`Admin: ${s}`} />} />
-              ))}
+              <Route element={<AdminLayout />}>
+                <Route path="/admin" element={<Navigate to="/admin/productos" replace />} />
+                <Route path="/admin/productos" element={<ProductosAdmin />} />
+                <Route path="/admin/categorias" element={<CategoriasAdmin />} />
+                <Route path="/admin/insumos" element={<InsumosAdmin />} />
+                <Route path="/admin/extras" element={<ExtrasAdmin />} />
+                <Route path="/admin/cupones" element={<CuponesAdmin />} />
+                <Route path="/admin/medios-pago" element={<MediosPagoAdmin />} />
+                <Route path="/admin/usuarios" element={<Pendiente titulo="Admin: usuarios" />} />
+              </Route>
               <Route path="/reportes" element={<Pendiente titulo="Reportes" />} />
               <Route path="/clientes" element={<Pendiente titulo="Clientes" />} />
             </Route>

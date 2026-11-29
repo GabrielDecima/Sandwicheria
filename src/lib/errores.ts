@@ -21,6 +21,11 @@ const TEXTOS: Record<string, string> = {
   USUARIO_INVALIDO: 'El usuario no es válido. Usá solo letras y números, sin espacios.',
   PASSWORD_CORTA: 'La contraseña es muy corta. Usá una más larga.',
   USUARIO_EXISTE: 'Ese usuario ya existe. Elegí otro nombre.',
+  NOMBRE_REQUERIDO: 'Escribí un nombre para continuar.',
+  PRODUCTO_NO_ENCONTRADO: 'No encontramos el producto. Actualizá la lista y probá de nuevo.',
+  // Errores de Postgres al guardar en admin (se buscan como texto dentro del mensaje).
+  'duplicate key value': 'Ya existe uno con ese nombre o código. Elegí otro.',
+  'violates check constraint': 'Algún valor no es válido. Revisá los números ingresados.',
 }
 
 const SIN_CONEXION = 'Sin conexión. Revisá internet y probá de nuevo.'
