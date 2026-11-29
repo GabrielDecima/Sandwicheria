@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { mensajeError } from '../lib/errores'
 import { supabase } from '../lib/supabase'
 import { usuarioAEmail } from './usuario'
 
@@ -9,6 +10,9 @@ type Sesion = {
   cargando: boolean
   iniciarSesion(usuario: string, password: string): Promise<void>
   cerrarSesion(): Promise<void>
+  /** Error al cargar el perfil (red, JWT). La sesión se mantiene; se puede reintentar. */
+  errorSesion: string | null
+  reintentar(): void
 }
 
 const Contexto = createContext<Sesion | null>(null)
@@ -31,6 +35,8 @@ async function cargarPerfil(id: string): Promise<Perfil | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [cargando, setCargando] = useState(true)
+  const [errorSesion, setErrorSesion] = useState<string | null>(null)
+  const [intento, setIntento] = useState(0)
   const [userId, setUserId] = useState<string | null | undefined>(undefined)
 
   useEffect(() => {
@@ -51,12 +57,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let vigente = true
     cargarPerfil(userId)
       .then((p) => vigente && setPerfil(p))
-      .catch(() => vigente && setPerfil(null))
+      .catch((e) => {
+        if (!vigente) return
+        // Error de red/JWT: no es un perfil inexistente, así que no se cierra la sesión.
+        setPerfil(null)
+        setErrorSesion(mensajeError(e))
+      })
       .finally(() => vigente && setCargando(false))
     return () => {
       vigente = false
     }
-  }, [userId])
+  }, [userId, intento])
 
   const iniciarSesion = useCallback(async (usuario: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -72,11 +83,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const cerrarSesion = useCallback(async () => {
     await supabase.auth.signOut()
     setPerfil(null)
+    setErrorSesion(null)
+  }, [])
+
+  const reintentar = useCallback(() => {
+    setErrorSesion(null)
+    setCargando(true)
+    setIntento((n) => n + 1)
   }, [])
 
   const valor = useMemo(
-    () => ({ perfil, cargando, iniciarSesion, cerrarSesion }),
-    [perfil, cargando, iniciarSesion, cerrarSesion],
+    () => ({ perfil, cargando, iniciarSesion, cerrarSesion, errorSesion, reintentar }),
+    [perfil, cargando, iniciarSesion, cerrarSesion, errorSesion, reintentar],
   )
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }
