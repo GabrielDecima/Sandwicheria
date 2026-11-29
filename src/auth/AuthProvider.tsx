@@ -1,0 +1,88 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { supabase } from '../lib/supabase'
+import { usuarioAEmail } from './usuario'
+
+export type Perfil = { id: string; usuario: string; nombre: string; rol: 'cajero' | 'encargado' }
+
+type Sesion = {
+  perfil: Perfil | null
+  cargando: boolean
+  iniciarSesion(usuario: string, password: string): Promise<void>
+  cerrarSesion(): Promise<void>
+}
+
+const Contexto = createContext<Sesion | null>(null)
+
+/** Devuelve el perfil activo; si no existe o está inactivo, cierra la sesión y devuelve null. */
+async function cargarPerfil(id: string): Promise<Perfil | null> {
+  const { data, error } = await supabase
+    .from('perfiles')
+    .select('id, usuario, nombre, rol, activo')
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  if (!data || !data.activo) {
+    await supabase.auth.signOut()
+    return null
+  }
+  return { id: data.id, usuario: data.usuario, nombre: data.nombre, rol: data.rol }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [cargando, setCargando] = useState(true)
+  const [userId, setUserId] = useState<string | null | undefined>(undefined)
+
+  useEffect(() => {
+    // No se llama a supabase dentro del callback (puede bloquear): solo se guarda el id.
+    const { data } = supabase.auth.onAuthStateChange((_evento, session) => {
+      setUserId(session?.user.id ?? null)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (userId === undefined) return
+    if (userId === null) {
+      setPerfil(null)
+      setCargando(false)
+      return
+    }
+    let vigente = true
+    cargarPerfil(userId)
+      .then((p) => vigente && setPerfil(p))
+      .catch(() => vigente && setPerfil(null))
+      .finally(() => vigente && setCargando(false))
+    return () => {
+      vigente = false
+    }
+  }, [userId])
+
+  const iniciarSesion = useCallback(async (usuario: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: usuarioAEmail(usuario),
+      password,
+    })
+    if (error) throw error
+    const p = await cargarPerfil(data.user.id)
+    if (!p) throw new Error('NO_AUTORIZADO')
+    setPerfil(p)
+  }, [])
+
+  const cerrarSesion = useCallback(async () => {
+    await supabase.auth.signOut()
+    setPerfil(null)
+  }, [])
+
+  const valor = useMemo(
+    () => ({ perfil, cargando, iniciarSesion, cerrarSesion }),
+    [perfil, cargando, iniciarSesion, cerrarSesion],
+  )
+  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
+}
+
+export function useSesion(): Sesion {
+  const ctx = useContext(Contexto)
+  if (!ctx) throw new Error('useSesion debe usarse dentro de AuthProvider')
+  return ctx
+}

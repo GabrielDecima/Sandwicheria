@@ -1,8 +1,48 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import { LoginPage } from './auth/LoginPage'
+import { RequiereRol } from './auth/RequiereRol'
+import { Layout } from './ui/Layout'
+import { Pendiente } from './ui/Pendiente'
+
+const ADMIN = ['categorias', 'insumos', 'extras', 'productos', 'cupones', 'medios-pago', 'usuarios']
+
+// Cada ruta usa <Pendiente>; las tareas siguientes reemplazan el element por la pantalla real.
 export default function App() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-panel">
-      <img src="/logo-gregorio.png" alt="Gregorio — Club de Migas" className="h-40 w-auto" />
-      <h1 className="text-3xl font-extrabold text-marca-oscuro">Gregorio — Caja</h1>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            element={
+              <RequiereRol>
+                <Layout />
+              </RequiereRol>
+            }
+          >
+            <Route path="/caja" element={<Pendiente titulo="Caja" />} />
+            <Route path="/caja/cierre" element={<Pendiente titulo="Cierre de caja" />} />
+            <Route path="/stock" element={<Pendiente titulo="Stock" />} />
+            <Route path="/ventas" element={<Pendiente titulo="Ventas" />} />
+            <Route path="/ventas/:id" element={<Pendiente titulo="Detalle de venta" />} />
+            <Route
+              element={
+                <RequiereRol rol="encargado">
+                  <Outlet />
+                </RequiereRol>
+              }
+            >
+              {ADMIN.map((s) => (
+                <Route key={s} path={`/admin/${s}`} element={<Pendiente titulo={`Admin: ${s}`} />} />
+              ))}
+              <Route path="/reportes" element={<Pendiente titulo="Reportes" />} />
+              <Route path="/clientes" element={<Pendiente titulo="Clientes" />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/caja" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
