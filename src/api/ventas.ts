@@ -73,6 +73,13 @@ export async function listarVentas(fecha: string): Promise<VentaResumen[]> {
   }))
 }
 
+/** Nombres de los usuarios que el perfil actual puede leer (el encargado ve a todos; el cajero, solo el suyo). */
+export async function nombresDeUsuarios(): Promise<Record<string, string>> {
+  const { data, error } = await supabase.from('perfiles').select('id,nombre')
+  if (error) throw error
+  return Object.fromEntries((data ?? []).map((p) => [p.id as string, p.nombre as string]))
+}
+
 export type ModDetalle = {
   producto_id: string
   producto_nombre: string

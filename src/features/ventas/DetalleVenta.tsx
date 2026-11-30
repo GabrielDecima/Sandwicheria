@@ -5,7 +5,7 @@ import { useCatalogo } from '../../api/catalogo'
 import { anularVenta, codigoCupon, editarVenta, obtenerAuditoria, obtenerVentaDetalle, type VentaDetalle } from '../../api/ventas'
 import { useSesion } from '../../auth/AuthProvider'
 import {
-  aPayloadVenta, alternarQuitar, calcularTotales, cambiarCantidad, cambiarExtra, eliminarLinea, subtotalLinea,
+  agregarProducto, aPayloadVenta, alternarQuitar, calcularTotales, cambiarCantidad, cambiarExtra, eliminarLinea, subtotalLinea,
   type ModPedido, type Pedido, type ProductoCatalogo,
 } from '../../domain/pedido'
 import { formatearPesos } from '../../lib/dinero'
@@ -13,6 +13,7 @@ import { nuevoUuid } from '../../lib/uuid'
 import { Boton } from '../../ui/Boton'
 import { Dialogo } from '../../ui/Dialogo'
 import { useEnvio } from '../stock/useEnvio'
+import { GrillaProductos } from '../venta/GrillaProductos'
 import { EditorLinea } from '../venta/EditorLinea'
 
 const fechaHora = (iso: string) =>
@@ -51,6 +52,7 @@ export function DetalleVenta() {
   const [edicion, setEdicion] = useState<Pedido | null>(null)
   const [medioPagoId, setMedioPagoId] = useState('')
   const [lineaAbierta, setLineaAbierta] = useState<string | null>(null)
+  const [agregando, setAgregando] = useState(false)
   const [anulando, setAnulando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [errorEdicion, setErrorEdicion] = useState<string | null>(null)
@@ -66,6 +68,7 @@ export function DetalleVenta() {
   if (!venta.data) return <p role="alert" className="text-xl font-bold text-peligro">No pudimos cargar la venta. Probá de nuevo.</p>
   const v = venta.data
   const editable = esEncargado && v.estado === 'registrada'
+  const totalNuevo = edicion ? calcularTotales(edicion).total : v.total
 
   async function empezarEdicion() {
     setErrorEdicion(null)
@@ -78,12 +81,15 @@ export function DetalleVenta() {
 
   function guardarEdicion() {
     if (!edicion) return
-    const payload = aPayloadVenta(edicion, { clientUuid: v.client_uuid, medioPagoId, pagaCon: v.paga_con, cliente: null })
+    const medio = catalogo.data?.mediosPago.find((m) => m.id === medioPagoId)
+    // El "paga con" original solo vale si el medio sigue siendo efectivo y alcanza para el total nuevo.
+    const pagaCon = medio?.esEfectivo && v.paga_con != null && v.paga_con >= totalNuevo ? v.paga_con : null
+    // Sin clave `cliente`: la venta conserva el cliente que tenía.
+    const payload = aPayloadVenta(edicion, { clientUuid: v.client_uuid, medioPagoId, pagaCon })
     void enviar(() => editarVenta(v.id, payload), () => { setEdicion(null); refrescar() })
   }
 
   const linea = edicion?.lineas.find((l) => l.key === lineaAbierta) ?? null
-  const totalNuevo = edicion ? calcularTotales(edicion).total : v.total
 
   return (
     <section className="flex flex-col gap-4">
@@ -120,6 +126,12 @@ export function DetalleVenta() {
               <span className="ml-auto text-2xl font-bold">{formatearPesos(subtotalLinea(l))}</span>
             </button>
           ))}
+          <div className="flex flex-wrap gap-3">
+            <Boton variante="secundario" onClick={() => setAgregando(true)}>+ Agregar producto</Boton>
+            {edicion.descuento && (
+              <Boton variante="secundario" onClick={() => setEdicion({ ...edicion, descuento: null })}>Quitar descuento</Boton>
+            )}
+          </div>
           <label className="flex flex-col gap-1 font-bold text-marca-oscuro">
             Medio de pago
             <select value={medioPagoId} onChange={(e) => setMedioPagoId(e.target.value)} className="min-h-[48px] rounded-xl border-2 border-panel px-3 text-xl">
@@ -130,6 +142,7 @@ export function DetalleVenta() {
       )}
 
       <div className="flex flex-col items-end gap-1 text-xl">
+        {edicion && edicion.descuento && <span>Descuento: -{formatearPesos(calcularTotales(edicion).descuento)}</span>}
         {v.descuento_monto > 0 && !edicion && <span>Descuento {v.descuento_tipo === 'cupon' ? '(cupón)' : `(excepcional: ${v.descuento_motivo})`}: -{formatearPesos(v.descuento_monto)}</span>}
         <span className="text-5xl font-extrabold text-marca">{formatearPesos(edicion ? totalNuevo : v.total)}</span>
         {edicion && totalNuevo !== v.total && (
@@ -164,6 +177,15 @@ export function DetalleVenta() {
         alCambiarExtra={(pid, eid, c) => edicion && lineaAbierta && setEdicion(cambiarExtra(edicion, lineaAbierta, pid, eid, c))}
         alEliminar={() => { if (edicion && lineaAbierta) setEdicion(eliminarLinea(edicion, lineaAbierta)); setLineaAbierta(null) }}
       />
+
+      <Dialogo abierto={agregando && edicion !== null} alCerrar={() => setAgregando(false)} titulo="Agregar producto">
+        <GrillaProductos
+          categorias={catalogo.data?.categorias ?? []}
+          productos={catalogo.data?.productos ?? []}
+          preparados={catalogo.data?.preparados ?? {}}
+          alElegir={(p) => { if (edicion) setEdicion(agregarProducto(edicion, p)); setAgregando(false) }}
+        />
+      </Dialogo>
 
       <Dialogo abierto={anulando} alCerrar={() => setAnulando(false)} titulo={`Anular venta #${v.numero}`} bloqueado={enviando}>
         <form className="flex flex-col gap-4" onSubmit={(e) => {

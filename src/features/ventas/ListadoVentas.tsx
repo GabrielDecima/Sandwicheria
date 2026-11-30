@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCatalogo } from '../../api/catalogo'
-import { hoyAR, listarVentas } from '../../api/ventas'
+import { hoyAR, listarVentas, nombresDeUsuarios } from '../../api/ventas'
 import { formatearPesos } from '../../lib/dinero'
 
 const hora = (iso: string) =>
@@ -11,9 +11,13 @@ const hora = (iso: string) =>
 export function ListadoVentas() {
   const [fecha, setFecha] = useState(hoyAR())
   const ventas = useQuery({ queryKey: ['ventas', fecha], queryFn: () => listarVentas(fecha) })
+  const nombres = useQuery({ queryKey: ['perfiles', 'nombres'], queryFn: nombresDeUsuarios })
   const catalogo = useCatalogo()
+  const cajero = (id: string | null) => (id ? nombres.data?.[id] : undefined) ?? '—'
   const medio = (id: string) => catalogo.data?.mediosPago.find((m) => m.id === id)?.nombre ?? '—'
-  const total = (ventas.data ?? []).filter((v) => v.estado === 'registrada').reduce((s, v) => s + v.total, 0)
+  const registradas = (ventas.data ?? []).filter((v) => v.estado === 'registrada')
+  const anuladas = (ventas.data?.length ?? 0) - registradas.length
+  const total = registradas.reduce((s, v) => s + v.total, 0)
 
   return (
     <section className="flex flex-col gap-4">
@@ -26,7 +30,8 @@ export function ListadoVentas() {
         </label>
       </div>
       <p className="text-2xl">
-        {ventas.data?.length ?? 0} ventas · <span className="font-extrabold text-marca">{formatearPesos(total)}</span>
+        {registradas.length} {registradas.length === 1 ? 'venta' : 'ventas'}
+        {anuladas > 0 && ` (${anuladas} ${anuladas === 1 ? 'anulada' : 'anuladas'})`} · <span className="font-extrabold text-marca">{formatearPesos(total)}</span>
       </p>
       {ventas.isLoading && <p className="text-xl">Cargando…</p>}
       {ventas.isError && <p role="alert" className="text-xl font-bold text-peligro">No pudimos cargar las ventas. Probá de nuevo.</p>}
@@ -39,7 +44,8 @@ export function ListadoVentas() {
               <span className="font-extrabold">#{v.numero}</span>
               <span>{hora(v.creadoEn)}</span>
               <span className="text-marca-oscuro">{medio(v.medioPagoId)}</span>
-              {v.estado === 'anulada' && <span className="rounded-lg bg-peligro px-2 font-bold text-white">Anulada</span>}
+              <span className="text-marca-oscuro">{cajero(v.usuarioId)}</span>
+              {v.estado === 'anulada' && <span className="rounded-lg bg-peligro px-2 text-xl font-bold text-white">Anulada</span>}
               {v.editada && <span className="rounded-lg bg-miga px-2 font-bold">Editada</span>}
               {v.conDescuento && <span className="rounded-lg bg-panel px-2 font-bold">Con descuento</span>}
               <span className={`ml-auto text-2xl font-extrabold ${v.estado === 'anulada' ? 'line-through' : 'text-marca'}`}>{formatearPesos(v.total)}</span>

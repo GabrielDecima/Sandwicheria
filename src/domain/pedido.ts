@@ -130,14 +130,15 @@ export function aPayloadVenta(
     clientUuid: string
     medioPagoId: string
     pagaCon: number | null
-    cliente: { nombre: string | null; telefono: string | null } | null
+    /** undefined = no tocar el cliente (la clave se omite del payload). */
+    cliente?: { nombre: string | null; telefono: string | null } | null
   },
 ): Record<string, unknown> {
   return {
     client_uuid: datos.clientUuid,
     medio_pago_id: datos.medioPagoId,
     paga_con: datos.pagaCon,
-    cliente: datos.cliente,
+    ...(datos.cliente !== undefined && { cliente: datos.cliente }),
     lineas: p.lineas.map((l) => ({ producto_id: l.producto.id, cantidad: l.cantidad, mods: l.mods.map(modAPayload) })),
     descuento: descuentoAPayload(p.descuento),
     total_esperado: calcularTotales(p).total,
