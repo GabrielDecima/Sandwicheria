@@ -64,7 +64,7 @@ export function PanelPedido({ pedido, alTocarLinea, alAbrirDescuento, alCobrar }
                       </span>
                     ))}
                   </span>
-                  <span className="text-2xl font-extrabold tabular-nums">{formatearPesos(subtotalLinea(l))}</span>
+                  <span className="shrink-0 whitespace-nowrap text-2xl font-extrabold tabular-nums">{formatearPesos(subtotalLinea(l))}</span>
                 </button>
               </li>
             )

@@ -140,7 +140,7 @@ export function PantallaVenta() {
   const { categorias, productos, mediosPago, preparados } = catalogo.data
 
   return (
-    <div className="grid gap-4 pb-28 lg:grid-cols-3 lg:items-start lg:pb-0">
+    <div className="grid grid-cols-1 gap-4 pb-28 lg:grid-cols-3 lg:items-start lg:pb-0">
       {(avisoVenta || catalogo.isError) && (
         <div className="flex flex-col gap-2 lg:col-span-3">
           {avisoVenta && (
@@ -161,7 +161,7 @@ export function PantallaVenta() {
           )}
         </div>
       )}
-      <div className="lg:col-span-2">
+      <div className="min-w-0 lg:col-span-2">
         <GrillaProductos
           categorias={categorias}
           productos={productos}

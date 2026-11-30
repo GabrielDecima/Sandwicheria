@@ -76,7 +76,7 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
   }
 
   return (
-    <div className="flex max-h-[70vh] flex-col gap-5 overflow-y-auto">
+    <div className="flex max-h-[80vh] flex-col gap-4 overflow-y-auto">
       <div className="flex items-baseline justify-between gap-2 rounded-xl bg-panel p-3">
         <span className="text-2xl font-extrabold text-marca-oscuro">Total</span>
         <span data-testid="total-cobro" className="text-5xl font-extrabold tabular-nums text-marca-oscuro">
@@ -86,14 +86,14 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-extrabold text-marca-oscuro">¿Cómo paga?</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {mediosPago.map((m) => (
             <button
               key={m.id}
               type="button"
               aria-pressed={m.id === medioId}
               onClick={() => setMedioId(m.id)}
-              className={`min-h-[72px] rounded-2xl px-3 text-[22px] font-extrabold transition active:scale-95 focus-visible:outline-4 focus-visible:outline-miga ${
+              className={`min-h-[72px] rounded-2xl px-2 text-lg font-extrabold sm:text-[22px] transition active:scale-95 focus-visible:outline-4 focus-visible:outline-miga ${
                 m.id === medioId ? 'bg-marca text-white shadow-md' : 'border-2 border-marca bg-white text-marca'
               }`}
             >
@@ -106,20 +106,10 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
       {efectivo && (
         <div className="flex flex-col gap-3">
           <CampoNumero etiqueta="Paga con" sufijo="pesos" valor={pagaCon} alCambiar={setPagaCon} />
-          <div className="flex flex-wrap gap-2">
-            <Boton variante="miga" onClick={() => setPagaCon(total)}>
-              Justo
-            </Boton>
-            {ATAJOS.map((a) => (
-              <Boton key={a} variante="secundario" disabled={a < total} onClick={() => setPagaCon(a)}>
-                {formatearPesos(a)}
-              </Boton>
-            ))}
-          </div>
           {vuelto !== null && (
             <div data-testid="vuelto" className="flex items-baseline justify-between gap-2 rounded-xl bg-exito/10 p-3 text-exito">
               <span className="text-2xl font-extrabold">Vuelto</span>
-              <span className="text-5xl font-extrabold tabular-nums">{formatearPesos(vuelto)}</span>
+              <span className="whitespace-nowrap text-4xl font-extrabold tabular-nums sm:text-5xl">{formatearPesos(vuelto)}</span>
             </div>
           )}
           {pagoCorto && pagaCon !== null && (
@@ -127,6 +117,16 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
               Faltan {formatearPesos(total - pagaCon)}
             </p>
           )}
+          <div className="flex flex-wrap gap-2">
+            <Boton variante="miga" onClick={() => setPagaCon(total)}>
+              Justo
+            </Boton>
+            {ATAJOS.filter((a) => a > total).map((a) => (
+              <Boton key={a} variante="secundario" onClick={() => setPagaCon(a)}>
+                {formatearPesos(a)}
+              </Boton>
+            ))}
+          </div>
         </div>
       )}
 
@@ -165,10 +165,12 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
         </div>
       )}
 
-      <Boton tamano="grande" variante="exito" disabled={!puedeConfirmar} onClick={confirmar} className="text-[26px]">
-        {enviando ? 'Registrando…' : 'Confirmar venta'}
-      </Boton>
-      {medio === null && <p className="-mt-3 text-center text-base font-bold">Elegí cómo paga para confirmar.</p>}
+      <div className="sticky bottom-0 flex flex-col gap-1 bg-white pt-2">
+        <Boton tamano="grande" variante="exito" disabled={!puedeConfirmar} onClick={confirmar} className="text-[26px]">
+          {enviando ? 'Registrando…' : 'Confirmar venta'}
+        </Boton>
+        {medio === null && <p className="text-center text-lg font-bold">Elegí cómo paga para confirmar.</p>}
+      </div>
     </div>
   )
 }
