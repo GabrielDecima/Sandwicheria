@@ -22,12 +22,15 @@ export function FormAjuste({ insumo, alTerminar, alCambiarEnvio }: Props) {
       onSubmit={(e) => {
         e.preventDefault()
         if (!valido || contado === null) return
+        // Al confirmarse el registro se cierra al instante; refrescar es de mejor esfuerzo y nunca invita a reenviar.
         void enviar(
           async () => {
             await ajustarStock(insumo.insumoId, contado, motivo.trim())
-            await refrescar()
           },
-          alTerminar,
+          () => {
+            alTerminar()
+            void refrescar().catch(() => undefined)
+          },
         )
       }}
     >

@@ -21,12 +21,15 @@ export function FormCompra({ insumo, alTerminar, alCambiarEnvio }: Props) {
       onSubmit={(e) => {
         e.preventDefault()
         if (!valida || cantidad === null) return
+        // Al confirmarse el registro se cierra al instante; refrescar es de mejor esfuerzo y nunca invita a reenviar.
         void enviar(
           async () => {
             await registrarCompra(insumo.insumoId, cantidad, motivo)
-            await refrescar()
           },
-          alTerminar,
+          () => {
+            alTerminar()
+            void refrescar().catch(() => undefined)
+          },
         )
       }}
     >

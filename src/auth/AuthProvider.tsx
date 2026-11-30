@@ -1,3 +1,4 @@
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { borrarPedidoGuardado } from '../features/venta/pedidoGuardado'
 import { mensajeError } from '../lib/errores'
@@ -18,14 +19,15 @@ type Sesion = {
 
 const Contexto = createContext<Sesion | null>(null)
 
-/** Cierra la sesión y borra el pedido guardado en la pestaña: en una tablet compartida no pasa al próximo usuario. */
-async function salir() {
+/** Cierra la sesión, borra el pedido guardado y la caché de consultas: en una tablet compartida nada pasa al próximo usuario. */
+async function salir(qc: QueryClient) {
   borrarPedidoGuardado()
+  qc.clear()
   await supabase.auth.signOut()
 }
 
 /** Devuelve el perfil activo; si no existe o está inactivo, cierra la sesión y devuelve null. */
-async function cargarPerfil(id: string): Promise<Perfil | null> {
+async function cargarPerfil(id: string, qc: QueryClient): Promise<Perfil | null> {
   const { data, error } = await supabase
     .from('perfiles')
     .select('id, usuario, nombre, rol, activo')
@@ -33,13 +35,14 @@ async function cargarPerfil(id: string): Promise<Perfil | null> {
     .maybeSingle()
   if (error) throw error
   if (!data || !data.activo) {
-    await salir()
+    await salir(qc)
     return null
   }
   return { id: data.id, usuario: data.usuario, nombre: data.nombre, rol: data.rol }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient()
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [cargando, setCargando] = useState(true)
   const [errorSesion, setErrorSesion] = useState<string | null>(null)
@@ -62,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     let vigente = true
-    cargarPerfil(userId)
+    cargarPerfil(userId, qc)
       .then((p) => vigente && setPerfil(p))
       .catch((e) => {
         if (!vigente) return
@@ -74,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       vigente = false
     }
-  }, [userId, intento])
+  }, [userId, intento, qc])
 
   const iniciarSesion = useCallback(async (usuario: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -82,16 +85,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     })
     if (error) throw error
-    const p = await cargarPerfil(data.user.id)
+    const p = await cargarPerfil(data.user.id, qc)
     if (!p) throw new Error('NO_AUTORIZADO')
     setPerfil(p)
-  }, [])
+  }, [qc])
 
   const cerrarSesion = useCallback(async () => {
-    await salir()
+    await salir(qc)
     setPerfil(null)
     setErrorSesion(null)
-  }, [])
+  }, [qc])
 
   const reintentar = useCallback(() => {
     setErrorSesion(null)

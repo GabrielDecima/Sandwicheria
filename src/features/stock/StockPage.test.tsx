@@ -79,6 +79,21 @@ describe('StockPage', () => {
 })
 
 describe('FormPreparacion', () => {
+  it('si falla el refresco igual cierra y no muestra error (evita reenviar)', async () => {
+    const alTerminar = vi.fn()
+    const qc = new QueryClient()
+    vi.spyOn(qc, 'invalidateQueries').mockRejectedValue(new Error('Failed to fetch'))
+    render(
+      <QueryClientProvider client={qc}>
+        <FormPreparacion producto={{ productoId: 'jyq', nombre: 'JyQ', disponibles: 3 }} alTerminar={alTerminar} />
+      </QueryClientProvider>,
+    )
+    await userEvent.type(screen.getByLabelText('Cantidad'), '5')
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar preparación' }))
+    await waitFor(() => expect(alTerminar).toHaveBeenCalled())
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('registra la preparación y refresca', async () => {
     const alTerminar = vi.fn()
     render(envolver(<FormPreparacion producto={{ productoId: 'jyq', nombre: 'JyQ', disponibles: 3 }} alTerminar={alTerminar} />))
