@@ -196,7 +196,7 @@ export function PantallaVenta() {
         <button
           type="button"
           onClick={() => setHojaAbierta(true)}
-          className="fixed inset-x-2 bottom-[84px] z-20 flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-marca-oscuro px-5 text-white shadow-xl active:scale-[0.98] lg:hidden"
+          className="fixed inset-x-2 bottom-[calc(var(--alto-nav,72px)+12px)] z-20 flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-marca-oscuro px-5 text-white shadow-xl active:scale-[0.98] lg:hidden"
         >
           <span className="text-[22px] font-extrabold">
             Ver pedido{cantidadItems > 0 && <span className="ml-2 rounded-full bg-miga px-2 text-tinta">{cantidadItems}</span>}

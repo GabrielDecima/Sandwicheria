@@ -30,8 +30,8 @@ function Barras({ filas }: { filas: { clave: string; etiqueta: string; valor: nu
   return (
     <ul className="flex flex-col gap-2">
       {filas.map((f) => (
-        <li key={f.clave} className="grid grid-cols-[minmax(7rem,30%)_1fr] items-center gap-2 text-lg">
-          <span className="truncate font-bold">{f.etiqueta}</span>
+        <li key={f.clave} className="flex flex-col gap-1 text-lg">
+          <span className="font-bold leading-tight">{f.etiqueta}</span>
           <span className="flex items-center gap-2">
             <span className="h-7 rounded-md bg-marca" style={{ width: `${Math.max(2, (f.valor / max) * 75)}%` }} />
             <span className="whitespace-nowrap font-extrabold">{f.texto}</span>
@@ -95,7 +95,7 @@ export function ReportesPage() {
               <div className="grid grid-cols-2 gap-3 text-lg">
                 <p>Total<br /><span className="text-4xl font-extrabold text-marca">{formatearPesos(balance.data.totalVentas)}</span></p>
                 <p>Ventas<br /><span className="text-4xl font-extrabold">{balance.data.cantidadVentas}</span></p>
-                <p>Ticket promedio<br /><span className="text-2xl font-extrabold">{formatearPesos(balance.data.ticketPromedio)}</span></p>
+                <p>Ticket promedio<br /><span className="text-2xl font-extrabold">{formatearPesos(Math.round(balance.data.ticketPromedio))}</span></p>
                 <p>Descuentos<br /><span className="text-2xl font-extrabold">{formatearPesos(balance.data.totalDescuentos)}</span></p>
               </div>
               <h3 className="text-xl font-bold">Por medio de pago</h3>
@@ -156,7 +156,7 @@ export function ReportesPage() {
           {descuentos.data && (
             <>
               <h3 className="text-xl font-bold">Cupones</h3>
-              <Barras filas={descuentos.data.cupones.map((c) => ({ clave: c.codigo, etiqueta: c.codigo, valor: c.usos, texto: `${c.usos} usos · ${formatearPesos(c.total)}` }))} />
+              <Barras filas={descuentos.data.cupones.map((c) => ({ clave: c.codigo, etiqueta: c.codigo, valor: c.usos, texto: `${c.usos} ${c.usos === 1 ? "uso" : "usos"} · ${formatearPesos(c.total)}` }))} />
               <h3 className="text-xl font-bold">Excepcionales</h3>
               {descuentos.data.excepcionales.length === 0 && <p className="text-lg">No hubo descuentos excepcionales.</p>}
               <ul className="flex flex-col gap-2">
