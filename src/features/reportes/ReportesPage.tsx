@@ -135,12 +135,17 @@ export function ReportesPage() {
                   Esperado {formatearPesos(c.esperado)}
                   {c.contado !== null && ` · contado ${formatearPesos(c.contado)}`}
                   {c.diferencia !== null && (
-                    <span className={`ml-2 rounded-lg px-2 font-extrabold ${c.diferencia === 0 ? 'bg-exito text-white' : c.diferencia > 0 ? 'bg-miga' : 'bg-peligro text-white'}`}>
+                    <span className={`ml-2 rounded-lg px-2 text-xl font-extrabold ${c.diferencia === 0 ? 'bg-exito text-white' : c.diferencia > 0 ? 'bg-miga' : 'bg-peligro text-white'}`}>
                       {c.diferencia === 0 ? 'Cuadra' : c.diferencia > 0 ? `Sobran ${formatearPesos(c.diferencia)}` : `Faltan ${formatearPesos(-c.diferencia)}`}
                     </span>
                   )}
                 </span>
-                {c.modificadaPostCierre && <span className="font-bold text-peligro">Modificada después del cierre</span>}
+                {c.modificadaPostCierre && (
+                  <span className="font-bold text-peligro">
+                    Modificada después del cierre
+                    {c.esperadoActual !== null && ` · esperado original ${formatearPesos(c.esperado)}, esperado actual ${formatearPesos(c.esperadoActual)}`}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

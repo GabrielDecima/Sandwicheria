@@ -7,8 +7,12 @@ export function ClientesPage() {
   const clientes = useQuery({ queryKey: ['reporte_clientes'], queryFn: reporteClientes })
   const [busqueda, setBusqueda] = useState('')
   const q = busqueda.trim().toLocaleLowerCase('es')
+  const digitos = busqueda.replace(/\D/g, '')
   const filtrados = (clientes.data ?? []).filter(
-    (c) => !q || (c.nombre ?? '').toLocaleLowerCase('es').includes(q) || (c.telefono ?? '').includes(q),
+    (c) =>
+      !q ||
+      (c.nombre ?? '').toLocaleLowerCase('es').includes(q) ||
+      (digitos !== '' && (c.telefono ?? '').replace(/\D/g, '').includes(digitos)),
   )
 
   return (

@@ -49,6 +49,8 @@ export async function reporteCajeros(desde: string, hasta: string) {
 export type CajaReporte = {
   id: string; abiertaPor: string; abiertaEn: string; cerradaPor: string | null; cerradaEn: string | null
   esperado: number; contado: number | null; diferencia: number | null; modificadaPostCierre: boolean
+  /** Esperado recalculado hoy; solo viene cuando la caja se modificó después del cierre. */
+  esperadoActual: number | null
 }
 export async function reporteCajas(desde: string, hasta: string): Promise<CajaReporte[]> {
   const filas = await rpc<Record<string, unknown>[]>('reporte_cajas', rango(desde, hasta))
@@ -62,6 +64,7 @@ export async function reporteCajas(desde: string, hasta: string): Promise<CajaRe
     contado: f.efectivo_contado == null ? null : n(f.efectivo_contado),
     diferencia: f.diferencia == null ? null : n(f.diferencia),
     modificadaPostCierre: Boolean(f.modificada_post_cierre),
+    esperadoActual: f.esperado_actual == null ? null : n(f.esperado_actual),
   }))
 }
 

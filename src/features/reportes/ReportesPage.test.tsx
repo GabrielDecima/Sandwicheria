@@ -61,3 +61,13 @@ test('listado de excepcionales muestra el motivo', async () => {
   montar()
   expect(await screen.findByText(/Cliente habitual/)).toBeInTheDocument()
 })
+
+test('caja modificada después del cierre muestra esperado original y actual', async () => {
+  vi.mocked(reportes.reporteCajas).mockResolvedValue([{
+    id: 'c1', abiertaPor: 'María', abiertaEn: '2026-11-28T12:00:00Z', cerradaPor: 'María', cerradaEn: '2026-11-28T22:00:00Z',
+    esperado: 20800, contado: 20600, diferencia: -200, modificadaPostCierre: true, esperadoActual: 19000,
+  }])
+  montar()
+  const aviso = await screen.findByText(/Modificada después del cierre/)
+  expect(aviso).toHaveTextContent(/esperado original \$\s?20\.800, esperado actual \$\s?19\.000/)
+})
