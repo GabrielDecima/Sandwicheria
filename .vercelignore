@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.superpowers
+supabase
+docs
+proyect
+node_modules
+dist
