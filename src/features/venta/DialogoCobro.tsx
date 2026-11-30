@@ -38,7 +38,7 @@ export function DialogoCobro({ abierto, alCerrar, ...resto }: Props) {
 }
 
 const claseInput =
-  'min-h-[56px] w-full rounded-xl border-2 border-panel px-3 text-xl font-bold focus:border-marca focus:outline-none'
+  'min-h-[56px] w-full rounded-lg border border-borde bg-white px-3 shadow-sm text-xl font-medium focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none'
 
 function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrirCaja }: Omit<Props, 'abierto' | 'alCerrar'>) {
   const idNombre = useId()
@@ -77,15 +77,15 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
 
   return (
     <div className="flex max-h-[80vh] flex-col gap-4 overflow-y-auto">
-      <div className="flex items-baseline justify-between gap-2 rounded-xl bg-panel p-3">
-        <span className="text-2xl font-extrabold text-marca-oscuro">Total</span>
-        <span data-testid="total-cobro" className="text-5xl font-extrabold tabular-nums text-marca-oscuro">
+      <div className="flex items-baseline justify-between gap-2 rounded-lg border border-borde bg-panel px-4 py-3">
+        <span className="text-xl font-semibold text-suave">Total</span>
+        <span data-testid="total-cobro" className="text-5xl font-semibold tabular-nums text-tinta">
           {formatearPesos(total)}
         </span>
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-xl font-extrabold text-marca-oscuro">¿Cómo paga?</legend>
+        <legend className="mb-2 text-lg font-semibold text-tinta">¿Cómo paga?</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {mediosPago.map((m) => (
             <button
@@ -93,8 +93,8 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
               type="button"
               aria-pressed={m.id === medioId}
               onClick={() => setMedioId(m.id)}
-              className={`min-h-[72px] rounded-2xl px-2 text-lg font-extrabold sm:text-[22px] transition active:scale-95 focus-visible:outline-4 focus-visible:outline-miga ${
-                m.id === medioId ? 'bg-marca text-white shadow-md' : 'border-2 border-marca bg-white text-marca'
+              className={`min-h-[72px] rounded-lg border px-2 text-lg font-semibold sm:text-xl transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${
+                m.id === medioId ? 'border-marca bg-marca-suave text-marca ring-2 ring-marca' : 'border-borde bg-white text-tinta hover:border-marca/50'
               }`}
             >
               {m.nombre}
@@ -107,18 +107,18 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
         <div className="flex flex-col gap-3">
           <CampoNumero etiqueta="Paga con" sufijo="pesos" valor={pagaCon} alCambiar={setPagaCon} />
           {vuelto !== null && (
-            <div data-testid="vuelto" className="flex items-baseline justify-between gap-2 rounded-xl bg-exito/10 p-3 text-exito">
-              <span className="text-2xl font-extrabold">Vuelto</span>
-              <span className="whitespace-nowrap text-4xl font-extrabold tabular-nums sm:text-5xl">{formatearPesos(vuelto)}</span>
+            <div data-testid="vuelto" className="flex items-baseline justify-between gap-2 rounded-xl border border-exito/30 bg-exito-suave p-3 text-exito">
+              <span className="text-2xl font-semibold">Vuelto</span>
+              <span className="whitespace-nowrap text-4xl font-semibold tabular-nums sm:text-5xl">{formatearPesos(vuelto)}</span>
             </div>
           )}
           {pagoCorto && pagaCon !== null && (
-            <p className="rounded-xl bg-peligro/10 p-3 text-xl font-extrabold text-peligro">
+            <p className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">
               Faltan {formatearPesos(total - pagaCon)}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Boton variante="miga" onClick={() => setPagaCon(total)}>
+            <Boton variante="secundario" onClick={() => setPagaCon(total)}>
               Justo
             </Boton>
             {ATAJOS.filter((a) => a > total).map((a) => (
@@ -132,13 +132,13 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor={idNombre} className="font-bold text-marca-oscuro">
+          <label htmlFor={idNombre} className="font-semibold text-tinta">
             Nombre (opcional)
           </label>
           <input id={idNombre} value={nombre} autoComplete="off" onChange={(e) => setNombre(e.target.value)} className={claseInput} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor={idTelefono} className="font-bold text-marca-oscuro">
+          <label htmlFor={idTelefono} className="font-semibold text-tinta">
             Teléfono (opcional)
           </label>
           <input
@@ -155,7 +155,7 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
       </div>
 
       {error && (
-        <div role="alert" className="flex flex-col gap-3 rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
           <p>{error.mensaje}</p>
           {error.sinCaja && (
             <Boton variante="primario" tamano="grande" onClick={alIrAAbrirCaja}>
@@ -166,10 +166,10 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
       )}
 
       <div className="sticky bottom-0 flex flex-col gap-1 bg-white pt-2">
-        <Boton tamano="grande" variante="exito" disabled={!puedeConfirmar} onClick={confirmar} className="text-[26px]">
+        <Boton tamano="grande" variante="exito" disabled={!puedeConfirmar} onClick={confirmar} className="text-2xl">
           {enviando ? 'Registrando…' : 'Confirmar venta'}
         </Boton>
-        {medio === null && <p className="text-center text-lg font-bold">Elegí cómo paga para confirmar.</p>}
+        {medio === null && <p className="text-center text-lg font-semibold">Elegí cómo paga para confirmar.</p>}
       </div>
     </div>
   )

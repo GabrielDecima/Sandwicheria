@@ -10,6 +10,7 @@ import {
 import { formatearPesos } from '../../lib/dinero'
 import { esError, mensajeError } from '../../lib/errores'
 import { nuevoUuid } from '../../lib/uuid'
+import { Check } from 'lucide-react'
 import { Boton } from '../../ui/Boton'
 import { DialogoCobro, type DatosCobro, type ErrorCobro } from './DialogoCobro'
 import { DialogoDescuento } from './DialogoDescuento'
@@ -130,7 +131,7 @@ export function PantallaVenta() {
   if (!catalogo.data)
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-xl font-bold text-peligro">
+        <p role="alert" className="text-xl font-semibold text-peligro">
           {mensajeError(catalogo.error)}
         </p>
         <Boton onClick={() => void catalogo.refetch()}>Reintentar</Boton>
@@ -144,7 +145,7 @@ export function PantallaVenta() {
       {(avisoVenta || catalogo.isError) && (
         <div className="flex flex-col gap-2 lg:col-span-3">
           {avisoVenta && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-miga p-3 text-lg font-bold text-tinta">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-miga/60 bg-miga-suave p-3 text-lg font-medium text-amber-950">
               <span>{avisoVenta}</span>
               <Boton variante="secundario" onClick={() => setAvisoVenta(null)}>
                 Entendido
@@ -152,7 +153,7 @@ export function PantallaVenta() {
             </div>
           )}
           {catalogo.isError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
               <span>No pudimos actualizar los productos. {mensajeError(catalogo.error)}</span>
               <Boton variante="secundario" onClick={() => void catalogo.refetch()}>
                 Reintentar
@@ -172,12 +173,12 @@ export function PantallaVenta() {
 
       {/* En pantallas chicas el pedido es una hoja inferior que se abre desde la barra. */}
       {hojaAbierta && (
-        <div aria-hidden="true" className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setHojaAbierta(false)} />
+        <div aria-hidden="true" className="fixed inset-0 z-20 bg-tinta/50 lg:hidden" onClick={() => setHojaAbierta(false)} />
       )}
       <aside
         className={`${
-          hojaAbierta ? 'fixed inset-x-0 bottom-0 z-30 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-panel p-2 shadow-2xl' : 'hidden'
-        } lg:sticky lg:top-4 lg:z-auto lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}
+          hojaAbierta ? 'fixed inset-x-0 bottom-0 z-30 max-h-[88vh] overflow-y-auto rounded-t-2xl bg-panel p-3 shadow-2xl' : 'hidden'
+        } lg:sticky lg:top-[96px] lg:z-auto lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}
       >
         <div className="mb-2 flex justify-center lg:hidden">
           <Boton variante="secundario" onClick={() => setHojaAbierta(false)}>
@@ -196,12 +197,12 @@ export function PantallaVenta() {
         <button
           type="button"
           onClick={() => setHojaAbierta(true)}
-          className="fixed inset-x-2 bottom-[calc(var(--alto-nav,72px)+12px)] z-20 flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-marca-oscuro px-5 text-white shadow-xl active:scale-[0.98] lg:hidden"
+          className="fixed inset-x-3 bottom-[calc(var(--alto-nav,80px)+12px)] z-20 flex min-h-[72px] items-center justify-between gap-3 rounded-xl bg-marca px-5 text-white shadow-xl transition-colors active:bg-marca-oscuro lg:hidden"
         >
-          <span className="text-[22px] font-extrabold">
-            Ver pedido{cantidadItems > 0 && <span className="ml-2 rounded-full bg-miga px-2 text-tinta">{cantidadItems}</span>}
+          <span className="flex items-center gap-2 text-xl font-semibold">
+            Ver pedido{cantidadItems > 0 && <span className="rounded-md bg-white/20 px-2 text-lg tabular-nums">{cantidadItems}</span>}
           </span>
-          <span className="text-3xl font-extrabold tabular-nums">{formatearPesos(totales.total)}</span>
+          <span className="text-3xl font-semibold tracking-tight tabular-nums">{formatearPesos(totales.total)}</span>
         </button>
       )}
 
@@ -244,8 +245,11 @@ export function PantallaVenta() {
       {ventaOk !== null && (
         <div
           role="status"
-          className="fixed inset-x-0 top-6 z-50 mx-auto w-fit rounded-2xl bg-exito px-8 py-5 text-3xl font-extrabold text-white shadow-2xl motion-safe:animate-pulso"
+          className="fixed inset-x-0 top-6 z-50 mx-auto flex w-fit items-center gap-4 rounded-xl border border-exito/30 bg-white py-4 pr-8 pl-5 text-2xl font-semibold text-tinta shadow-2xl"
         >
+          <span aria-hidden="true" className="inline-flex size-11 items-center justify-center rounded-full bg-exito text-white">
+            <Check className="size-7" strokeWidth={3} />
+          </span>
           Venta #{ventaOk} registrada
         </div>
       )}

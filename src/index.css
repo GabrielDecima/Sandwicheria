@@ -1,24 +1,25 @@
 @import "tailwindcss";
-@import "@fontsource/nunito/400.css";
-@import "@fontsource/nunito/700.css";
-@import "@fontsource/nunito/800.css";
+@import "@fontsource-variable/inter";
 
 @theme {
+  /* Marca */
   --color-marca: #2B4C95;
   --color-marca-oscuro: #1E3770;
+  --color-marca-suave: #EAF0FA;
   --color-miga: #F5B82E;
-  --color-exito: #1F9D55;
-  --color-peligro: #D64545;
-  --color-panel: #E6ECF7;
-  --color-tinta: #0E0E0E;
-  --font-sans: "Nunito", system-ui, sans-serif;
+  --color-miga-suave: #FEF3D7;
+  /* Estados (contraste AA con texto blanco) */
+  --color-exito: #15803D;
+  --color-exito-suave: #E7F6EC;
+  --color-peligro: #C0392B;
+  --color-peligro-suave: #FCECEA;
+  /* Neutros */
+  --color-panel: #F3F5F8;
+  --color-borde: #DDE3EA;
+  --color-suave: #5B6574;
+  --color-tinta: #111827;
 
-  /* Pulso breve cuando cambia un monto (subtotal/total del pedido). */
-  --animate-pulso: pulso 280ms ease-out;
-  @keyframes pulso {
-    0% { transform: scale(1.12); }
-    100% { transform: scale(1); }
-  }
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
 }
 
 html {
@@ -27,7 +28,19 @@ html {
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--color-panel);
   color: var(--color-tinta);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cifras alineadas en toda la app (montos, cantidades, horas). */
+.tabular-nums,
+input {
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
 }

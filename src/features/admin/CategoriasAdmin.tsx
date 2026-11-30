@@ -11,7 +11,7 @@ export function CategoriasAdmin() {
         { clave: 'orden', etiqueta: 'Orden en la pantalla de venta', tipo: 'numero' },
       ]}
       validar={(f) => (String(f.nombre ?? '').trim() ? null : 'Escribí un nombre.')}
-      resumen={(f) => <span className="font-bold">{String(f.nombre)}</span>}
+      resumen={(f) => <span className="font-semibold">{String(f.nombre)}</span>}
     />
   )
 }

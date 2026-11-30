@@ -37,20 +37,20 @@ export function ProductosAdmin() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold text-marca-oscuro">Productos</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-tinta">Productos</h1>
         <Boton variante="exito" tamano="grande" onClick={() => void abrir()}>+ Nuevo</Boton>
       </div>
       {productos.isLoading && <p className="text-xl">Cargando…</p>}
-      {(errorCarga || (error && !edicion)) && <p role="alert" className="text-xl font-bold text-peligro">{errorCarga ?? error}</p>}
+      {(errorCarga || (error && !edicion)) && <p role="alert" className="text-xl font-semibold text-peligro">{errorCarga ?? error}</p>}
       <ul className="flex flex-col gap-2">
         {(productos.data ?? []).map((f) => (
-          <li key={String(f.id)} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow ${f.activo ? '' : 'opacity-60'}`}>
+          <li key={String(f.id)} className={`flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 shadow-sm ${f.activo ? '' : 'opacity-60'}`}>
             <div className="flex flex-1 flex-wrap items-center gap-3 text-xl">
-              <span className="font-bold">{String(f.nombre)}</span>
-              <span className="text-2xl font-extrabold text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
-              {f.tipo === 'combo' && <span className="rounded-lg bg-miga px-2 font-bold">Combo</span>}
-              {Boolean(f.de_antemano) && <span className="rounded-lg bg-panel px-2 font-bold">De antemano</span>}
-              {nombreCategoria(f.categoria_id) && <span className="text-lg text-marca-oscuro">{String(nombreCategoria(f.categoria_id))}</span>}
+              <span className="font-semibold">{String(f.nombre)}</span>
+              <span className="text-2xl font-semibold text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
+              {f.tipo === 'combo' && <span className="rounded-lg bg-miga px-2 font-semibold">Combo</span>}
+              {Boolean(f.de_antemano) && <span className="rounded-lg bg-panel px-2 font-semibold">De antemano</span>}
+              {nombreCategoria(f.categoria_id) && <span className="text-lg text-tinta">{String(nombreCategoria(f.categoria_id))}</span>}
             </div>
             <Boton
               variante={f.activo ? 'exito' : 'secundario'}

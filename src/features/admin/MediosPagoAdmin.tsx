@@ -13,8 +13,8 @@ export function MediosPagoAdmin() {
       ]}
       validar={(f) => (String(f.nombre ?? '').trim() ? null : 'Escribí un nombre.')}
       resumen={(f) => (
-        <span className="font-bold">
-          {String(f.nombre)} {f.es_efectivo ? <span className="ml-2 rounded-lg bg-exito px-2 text-xl font-bold text-white">Efectivo</span> : null}
+        <span className="font-semibold">
+          {String(f.nombre)} {f.es_efectivo ? <span className="ml-2 rounded-lg bg-exito px-2 text-xl font-semibold text-white">Efectivo</span> : null}
         </span>
       )}
     />

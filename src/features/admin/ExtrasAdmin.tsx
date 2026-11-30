@@ -26,8 +26,8 @@ export function ExtrasAdmin() {
       }}
       resumen={(f) => (
         <span>
-          <span className="font-bold">{String(f.nombre)}</span>
-          <span className="ml-3 text-2xl font-extrabold text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
+          <span className="font-semibold">{String(f.nombre)}</span>
+          <span className="ml-3 text-2xl font-semibold text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
         </span>
       )}
     />

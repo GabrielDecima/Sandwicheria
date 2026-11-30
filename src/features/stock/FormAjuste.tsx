@@ -34,9 +34,9 @@ export function FormAjuste({ insumo, alTerminar, alCambiarEnvio }: Props) {
         )
       }}
     >
-      <p className="text-xl font-bold">{insumo.nombre}</p>
+      <p className="text-xl font-semibold">{insumo.nombre}</p>
       <p className="text-lg">
-        En el sistema: <span className="text-2xl font-extrabold">{formatearCantidad(insumo.stock, insumo.unidad)}</span>
+        En el sistema: <span className="text-2xl font-semibold">{formatearCantidad(insumo.stock, insumo.unidad)}</span>
       </p>
       <CampoNumero
         valor={contado}
@@ -45,15 +45,15 @@ export function FormAjuste({ insumo, alTerminar, alCambiarEnvio }: Props) {
         sufijo={insumo.unidad ? SUFIJO[insumo.unidad] : undefined}
       />
       <div className="flex flex-col gap-1">
-        <label htmlFor="ajuste-motivo" className="font-bold text-marca-oscuro">Motivo</label>
+        <label htmlFor="ajuste-motivo" className="font-semibold text-tinta">Motivo</label>
         <input
           id="ajuste-motivo"
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
-          className="min-h-[48px] rounded-xl border-2 border-panel px-3 text-lg focus:border-marca focus:outline-none"
+          className="min-h-[48px] rounded-lg border border-borde bg-white px-3 shadow-sm text-lg focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none"
         />
       </div>
-      {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+      {error && <p role="alert" className="text-lg font-semibold text-peligro">{error}</p>}
       <Boton type="submit" tamano="grande" disabled={!valido || enviando}>
         {enviando ? 'Guardando…' : 'Guardar ajuste'}
       </Boton>

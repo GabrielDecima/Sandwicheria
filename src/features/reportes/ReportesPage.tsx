@@ -16,8 +16,8 @@ const fechaHora = (iso: string) =>
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section aria-label={titulo} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow">
-      <h2 className="text-2xl font-extrabold text-marca-oscuro">{titulo}</h2>
+    <section aria-label={titulo} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
+      <h2 className="text-xl font-semibold text-tinta">{titulo}</h2>
       {children}
     </section>
   )
@@ -31,10 +31,10 @@ function Barras({ filas }: { filas: { clave: string; etiqueta: string; valor: nu
     <ul className="flex flex-col gap-2">
       {filas.map((f) => (
         <li key={f.clave} className="flex flex-col gap-1 text-lg">
-          <span className="font-bold leading-tight">{f.etiqueta}</span>
+          <span className="font-semibold leading-tight">{f.etiqueta}</span>
           <span className="flex items-center gap-2">
             <span className="h-7 rounded-md bg-marca" style={{ width: `${Math.max(2, (f.valor / max) * 75)}%` }} />
-            <span className="whitespace-nowrap font-extrabold">{f.texto}</span>
+            <span className="whitespace-nowrap font-semibold">{f.texto}</span>
           </span>
         </li>
       ))}
@@ -48,7 +48,7 @@ function useReporte<T>(nombre: string, fn: (d: string, h: string) => Promise<T>,
 
 function Estado({ q }: { q: { isLoading: boolean; isError: boolean } }) {
   if (q.isLoading) return <p className="text-lg">Cargando…</p>
-  if (q.isError) return <p role="alert" className="text-lg font-bold text-peligro">No pudimos cargar este reporte.</p>
+  if (q.isError) return <p role="alert" className="text-lg font-semibold text-peligro">No pudimos cargar este reporte.</p>
   return null
 }
 
@@ -67,7 +67,7 @@ export function ReportesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold text-marca-oscuro">Reportes</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-tinta">Reportes</h1>
       <PanelHoy />
 
       <div role="group" aria-label="Rango de fechas" className="flex flex-wrap gap-2">
@@ -78,10 +78,10 @@ export function ReportesPage() {
       {rango === 'personalizado' && (
         <div className="flex flex-wrap gap-3">
           {(['desde', 'hasta'] as const).map((k) => (
-            <label key={k} className="flex flex-col gap-1 font-bold text-marca-oscuro">
+            <label key={k} className="flex flex-col gap-1 font-semibold text-tinta">
               {k === 'desde' ? 'Desde' : 'Hasta'}
               <input type="date" value={personal[k]} onChange={(e) => e.target.value && setPersonal({ ...personal, [k]: e.target.value })}
-                className="min-h-[48px] rounded-xl border-2 border-panel px-3 text-xl" />
+                className="min-h-[48px] rounded-lg border border-borde bg-white px-3 shadow-sm text-xl" />
             </label>
           ))}
         </div>
@@ -93,12 +93,12 @@ export function ReportesPage() {
           {balance.data && (
             <>
               <div className="grid grid-cols-2 gap-3 text-lg">
-                <p>Total<br /><span className="text-4xl font-extrabold text-marca">{formatearPesos(balance.data.totalVentas)}</span></p>
-                <p>Ventas<br /><span className="text-4xl font-extrabold">{balance.data.cantidadVentas}</span></p>
-                <p>Ticket promedio<br /><span className="text-2xl font-extrabold">{formatearPesos(Math.round(balance.data.ticketPromedio))}</span></p>
-                <p>Descuentos<br /><span className="text-2xl font-extrabold">{formatearPesos(balance.data.totalDescuentos)}</span></p>
+                <p>Total<br /><span className="text-4xl font-semibold text-marca">{formatearPesos(balance.data.totalVentas)}</span></p>
+                <p>Ventas<br /><span className="text-4xl font-semibold">{balance.data.cantidadVentas}</span></p>
+                <p>Ticket promedio<br /><span className="text-2xl font-semibold">{formatearPesos(Math.round(balance.data.ticketPromedio))}</span></p>
+                <p>Descuentos<br /><span className="text-2xl font-semibold">{formatearPesos(balance.data.totalDescuentos)}</span></p>
               </div>
-              <h3 className="text-xl font-bold">Por medio de pago</h3>
+              <h3 className="text-xl font-semibold">Por medio de pago</h3>
               <Barras filas={balance.data.porMedio.map((m) => ({ clave: m.nombre, etiqueta: m.nombre, valor: m.total, texto: `${formatearPesos(m.total)} (${m.cantidad})` }))} />
               {balance.data.anuladas.cantidad > 0 && (
                 <p className="text-lg">Anuladas: {balance.data.anuladas.cantidad} por {formatearPesos(balance.data.anuladas.total)}</p>
@@ -135,13 +135,13 @@ export function ReportesPage() {
                   Esperado {formatearPesos(c.esperado)}
                   {c.contado !== null && ` · contado ${formatearPesos(c.contado)}`}
                   {c.diferencia !== null && (
-                    <span className={`ml-2 rounded-lg px-2 text-xl font-extrabold ${c.diferencia === 0 ? 'bg-exito text-white' : c.diferencia > 0 ? 'bg-miga' : 'bg-peligro text-white'}`}>
+                    <span className={`ml-2 rounded-lg px-2 text-xl font-semibold ${c.diferencia === 0 ? 'bg-exito text-white' : c.diferencia > 0 ? 'bg-miga' : 'bg-peligro text-white'}`}>
                       {c.diferencia === 0 ? 'Cuadra' : c.diferencia > 0 ? `Sobran ${formatearPesos(c.diferencia)}` : `Faltan ${formatearPesos(-c.diferencia)}`}
                     </span>
                   )}
                 </span>
                 {c.modificadaPostCierre && (
-                  <span className="font-bold text-peligro">
+                  <span className="font-semibold text-peligro">
                     Modificada después del cierre
                     {c.esperadoActual !== null && ` · esperado original ${formatearPesos(c.esperado)}, esperado actual ${formatearPesos(c.esperadoActual)}`}
                   </span>
@@ -155,14 +155,14 @@ export function ReportesPage() {
           <Estado q={descuentos} />
           {descuentos.data && (
             <>
-              <h3 className="text-xl font-bold">Cupones</h3>
+              <h3 className="text-xl font-semibold">Cupones</h3>
               <Barras filas={descuentos.data.cupones.map((c) => ({ clave: c.codigo, etiqueta: c.codigo, valor: c.usos, texto: `${c.usos} ${c.usos === 1 ? "uso" : "usos"} · ${formatearPesos(c.total)}` }))} />
-              <h3 className="text-xl font-bold">Excepcionales</h3>
+              <h3 className="text-xl font-semibold">Excepcionales</h3>
               {descuentos.data.excepcionales.length === 0 && <p className="text-lg">No hubo descuentos excepcionales.</p>}
               <ul className="flex flex-col gap-2">
                 {descuentos.data.excepcionales.map((e) => (
                   <li key={e.ventaId} className="rounded-xl bg-panel p-3 text-lg">
-                    <Link to={`/ventas/${e.ventaId}`} className="font-bold text-marca underline">Venta #{e.numero}</Link>
+                    <Link to={`/ventas/${e.ventaId}`} className="font-semibold text-marca underline">Venta #{e.numero}</Link>
                     {' '}· {fechaHora(e.creadoEn)} · {e.usuario} · <strong>-{formatearPesos(e.monto)}</strong>
                     <br />Motivo: {e.motivo}
                   </li>

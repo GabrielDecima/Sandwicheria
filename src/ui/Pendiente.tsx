@@ -4,7 +4,7 @@ import { Tarjeta } from './Tarjeta'
 export function Pendiente({ titulo }: { titulo: string }) {
   return (
     <Tarjeta>
-      <h1 className="text-2xl font-extrabold text-marca-oscuro">{titulo}</h1>
+      <h1 className="text-2xl font-semibold text-tinta">{titulo}</h1>
       <p className="mt-2 text-lg">Esta pantalla todavía no está lista.</p>
     </Tarjeta>
   )

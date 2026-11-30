@@ -30,10 +30,10 @@ export function FormPreparacion({ producto, alTerminar, alCambiarEnvio }: Props)
         )
       }}
     >
-      <p className="text-xl font-bold">{producto.nombre}</p>
+      <p className="text-xl font-semibold">{producto.nombre}</p>
       <CampoNumero valor={cantidad} alCambiar={setCantidad} etiqueta="Cantidad" sufijo="u" />
-      <p className="text-base text-marca-oscuro">Descuenta de los insumos lo que lleva la receta.</p>
-      {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+      <p className="text-base text-tinta">Descuenta de los insumos lo que lleva la receta.</p>
+      {error && <p role="alert" className="text-lg font-semibold text-peligro">{error}</p>}
       <Boton type="submit" tamano="grande" disabled={!valida || enviando}>
         {enviando ? 'Guardando…' : 'Registrar preparación'}
       </Boton>

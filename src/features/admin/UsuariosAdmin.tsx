@@ -13,9 +13,9 @@ function Campo({ etiqueta, valor, alCambiar, tipo = 'text' }: { etiqueta: string
   const id = useId()
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-bold text-marca-oscuro">{etiqueta}</label>
+      <label htmlFor={id} className="font-semibold text-tinta">{etiqueta}</label>
       <input id={id} type={tipo} value={valor} onChange={(e) => alCambiar(e.target.value)} autoComplete="off"
-        className="min-h-[48px] w-full rounded-xl border-2 border-panel px-3 text-xl focus:border-marca focus:outline-none" />
+        className="min-h-[48px] w-full rounded-lg border border-borde bg-white px-3 shadow-sm text-xl focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none" />
     </div>
   )
 }
@@ -49,23 +49,23 @@ export function UsuariosAdmin() {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold text-marca-oscuro">Usuarios</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-tinta">Usuarios</h1>
         <Boton variante="exito" tamano="grande" onClick={() => abrir({ tipo: 'crear' })}>+ Nuevo usuario</Boton>
       </div>
-      {error && !modo && !aDesactivar && <p role="alert" className="text-xl font-bold text-peligro">{error}</p>}
+      {error && !modo && !aDesactivar && <p role="alert" className="text-xl font-semibold text-peligro">{error}</p>}
       <ul className="flex flex-col gap-2">
         {(lista.data ?? []).map((u) => (
-          <li key={u.id} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow ${u.activo ? '' : 'opacity-60'}`}>
+          <li key={u.id} className={`flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 shadow-sm ${u.activo ? '' : 'opacity-60'}`}>
             <div className="flex flex-1 flex-wrap items-center gap-3 text-xl">
-              <span className="font-extrabold">{u.usuario}</span>
+              <span className="font-semibold">{u.usuario}</span>
               <span>{u.nombre}</span>
-              <span className={`rounded-lg px-2 font-bold ${u.rol === 'encargado' ? 'bg-marca text-white' : 'bg-panel'}`}>
+              <span className={`rounded-lg px-2 font-semibold ${u.rol === 'encargado' ? 'bg-marca text-white' : 'bg-panel'}`}>
                 {u.rol === 'encargado' ? 'Encargado' : 'Cajero'}
               </span>
             </div>
             <Boton variante="secundario" onClick={() => abrir({ tipo: 'password', usuario: u })}>Cambiar contraseña</Boton>
             {u.id === perfil?.id ? (
-              <span className="rounded-lg bg-panel px-3 py-2 text-lg font-bold">Sos vos</span>
+              <span className="rounded-lg bg-panel px-3 py-2 text-lg font-semibold">Sos vos</span>
             ) : (
               <Boton
                 variante={u.activo ? 'exito' : 'secundario'}
@@ -85,7 +85,7 @@ export function UsuariosAdmin() {
             <p className="text-xl">
               <strong>{aDesactivar.usuario}</strong> no va a poder ingresar hasta que lo vuelvas a activar. ¿Desactivarlo?
             </p>
-            {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+            {error && <p role="alert" className="text-lg font-semibold text-peligro">{error}</p>}
             <div className="flex flex-wrap gap-3">
               <Boton
                 variante="peligro" tamano="grande" disabled={enviando}
@@ -111,7 +111,7 @@ export function UsuariosAdmin() {
                 <Campo etiqueta="Usuario (para ingresar)" valor={form.usuario} alCambiar={(v) => setForm({ ...form, usuario: v })} />
                 <Campo etiqueta="Nombre" valor={form.nombre} alCambiar={(v) => setForm({ ...form, nombre: v })} />
                 <fieldset className="flex gap-2">
-                  <legend className="mb-1 font-bold text-marca-oscuro">Rol</legend>
+                  <legend className="mb-1 font-semibold text-tinta">Rol</legend>
                   {(['cajero', 'encargado'] as const).map((r) => (
                     <Boton key={r} variante={form.rol === r ? 'primario' : 'secundario'} aria-pressed={form.rol === r} onClick={() => setForm({ ...form, rol: r })}>
                       {r === 'cajero' ? 'Cajero' : 'Encargado'}
@@ -121,7 +121,7 @@ export function UsuariosAdmin() {
               </>
             )}
             <Campo etiqueta="Contraseña (mínimo 6)" tipo="password" valor={form.password} alCambiar={(v) => setForm({ ...form, password: v })} />
-            {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+            {error && <p role="alert" className="text-lg font-semibold text-peligro">{error}</p>}
             <Boton type="submit" variante="exito" tamano="grande" disabled={enviando || incompleto}>{enviando ? 'Guardando…' : 'Guardar'}</Boton>
           </form>
         )}

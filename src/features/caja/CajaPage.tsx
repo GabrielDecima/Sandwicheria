@@ -12,12 +12,12 @@ export function CajaPage() {
   // El aviso sobrevive al cambio de vista: si abrir falló porque ya estaba abierta, se ve en la vista de caja abierta.
   const [aviso, setAviso] = useState<string | null>(null)
   if (caja.isLoading) return <p className="text-xl">Cargando…</p>
-  if (caja.isError) return <p role="alert" className="text-xl font-bold text-peligro">{mensajeError(caja.error)}</p>
+  if (caja.isError) return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(caja.error)}</p>
   if (!caja.data)
     return (
       <div className="flex flex-col gap-4">
         {hayPedidoGuardado() && (
-          <p role="status" className="mx-auto w-full max-w-xl rounded-xl bg-miga p-3 text-lg font-bold text-tinta">
+          <p role="status" className="mx-auto w-full max-w-xl rounded-lg border border-miga/60 bg-miga-suave p-3 text-lg font-medium text-amber-950">
             Tu pedido quedó guardado. Abrí la caja y lo vas a ver listo para cobrar.
           </p>
         )}
@@ -31,18 +31,19 @@ export function CajaPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg">
-          <span className="font-extrabold text-exito">Caja abierta</span> · Abrió {caja.data.abiertaPorNombre}
+        <p className="flex items-center gap-2 text-lg text-suave">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-exito" />
+          <span className="font-semibold text-exito">Caja abierta</span> · Abrió {caja.data.abiertaPorNombre}
         </p>
         <Link
           to="/caja/cierre"
-          className="flex min-h-[72px] min-w-[72px] items-center justify-center rounded-2xl bg-peligro px-5 text-[22px] font-extrabold text-white transition hover:brightness-95 active:scale-95 focus-visible:outline-4 focus-visible:outline-miga"
+          className="flex min-h-[56px] items-center justify-center gap-2 rounded-lg border border-peligro/40 bg-white px-5 text-lg font-semibold text-peligro shadow-sm transition-colors hover:bg-peligro-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
         >
           Cerrar caja
         </Link>
       </div>
       {aviso && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
           <span>{aviso}</span>
           <Boton variante="secundario" onClick={() => setAviso(null)}>
             Entendido

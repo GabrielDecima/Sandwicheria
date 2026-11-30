@@ -23,7 +23,7 @@ export function DialogoDescuento({ abierto, descuento, alAplicar, alQuitar, alCe
 }
 
 const claseInput =
-  'min-h-[56px] w-full rounded-xl border-2 border-panel px-3 text-xl font-bold focus:border-marca focus:outline-none'
+  'min-h-[56px] w-full rounded-lg border border-borde bg-white px-3 shadow-sm text-xl font-medium focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none'
 
 function Pestana({ activa, onClick, children }: { activa: boolean; onClick: () => void; children: string }) {
   return (
@@ -32,8 +32,8 @@ function Pestana({ activa, onClick, children }: { activa: boolean; onClick: () =
       role="tab"
       aria-selected={activa}
       onClick={onClick}
-      className={`min-h-[56px] flex-1 rounded-xl text-xl font-extrabold transition focus-visible:outline-4 focus-visible:outline-miga ${
-        activa ? 'bg-marca text-white' : 'bg-panel text-marca-oscuro'
+      className={`min-h-[52px] flex-1 rounded-md text-lg font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${
+        activa ? 'bg-marca text-white shadow-sm' : 'text-suave hover:bg-panel hover:text-tinta'
       }`}
     >
       {children}
@@ -46,7 +46,7 @@ function Contenido({ descuento, alAplicar, alQuitar }: Omit<Props, 'abierto' | '
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Tipo de descuento" className="flex gap-2">
+      <div role="tablist" aria-label="Tipo de descuento" className="flex gap-1 rounded-lg border border-borde bg-white p-1">
         <Pestana activa={pestana === 'cupon'} onClick={() => setPestana('cupon')}>
           Cupón
         </Pestana>
@@ -91,7 +91,7 @@ function Cupon({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
         if (codigo.trim() && !validando) void aplicar()
       }}
     >
-      <label htmlFor={id} className="font-bold text-marca-oscuro">
+      <label htmlFor={id} className="font-semibold text-tinta">
         Código del cupón
       </label>
       <input
@@ -103,7 +103,7 @@ function Cupon({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
         className={`${claseInput} uppercase`}
       />
       {error && (
-        <p role="alert" className="rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+        <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
           {error}
         </p>
       )}
@@ -126,8 +126,8 @@ function Excepcional({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
       type="button"
       aria-pressed={modo === m}
       onClick={() => setModo(m)}
-      className={`min-h-[48px] flex-1 rounded-xl text-lg font-extrabold transition focus-visible:outline-4 focus-visible:outline-miga ${
-        modo === m ? 'bg-marca-oscuro text-white' : 'border-2 border-marca-oscuro bg-white text-marca-oscuro'
+      className={`min-h-[48px] flex-1 rounded-lg border text-lg font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca ${
+        modo === m ? 'border-marca bg-marca-suave text-marca ring-2 ring-marca' : 'border-borde bg-white text-tinta hover:border-marca/50'
       }`}
     >
       {texto}
@@ -142,11 +142,11 @@ function Excepcional({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
       </div>
       <CampoNumero etiqueta="Valor" sufijo={modo === 'porcentaje' ? '%' : 'pesos'} valor={valor} alCambiar={setValor} />
       {valor !== null && !valorOk && (
-        <p className="text-base font-bold text-peligro">
+        <p className="text-base font-semibold text-peligro">
           {modo === 'porcentaje' ? 'El porcentaje tiene que ser mayor a 0 y hasta 100.' : 'El monto tiene que ser mayor a 0.'}
         </p>
       )}
-      <label htmlFor={idMotivo} className="font-bold text-marca-oscuro">
+      <label htmlFor={idMotivo} className="font-semibold text-tinta">
         Motivo
       </label>
       <input

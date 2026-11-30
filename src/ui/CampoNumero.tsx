@@ -28,7 +28,7 @@ export function CampoNumero({ valor, alCambiar, etiqueta, sufijo }: Props) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-bold text-marca-oscuro">{etiqueta}</label>
+      <label htmlFor={id} className="text-base font-medium text-tinta">{etiqueta}</label>
       <div className="flex items-center gap-2">
         <input
           id={id}
@@ -36,9 +36,9 @@ export function CampoNumero({ valor, alCambiar, etiqueta, sufijo }: Props) {
           inputMode="decimal"
           value={texto}
           onChange={(e) => cambiar(e.target.value)}
-          className="min-h-[48px] w-full rounded-xl border-2 border-panel px-3 text-xl font-bold focus:border-marca focus:outline-none"
+          className="min-h-[48px] w-full rounded-lg border border-borde bg-white px-3 text-xl font-medium text-tinta shadow-sm focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none"
         />
-        {sufijo && <span className="font-bold text-marca-oscuro">{sufijo}</span>}
+        {sufijo && <span className="font-medium text-suave">{sufijo}</span>}
       </div>
     </div>
   )

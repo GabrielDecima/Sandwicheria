@@ -17,21 +17,21 @@ export function ClientesPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold text-marca-oscuro">Clientes</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-tinta">Clientes</h1>
       <input type="search" aria-label="Buscar por nombre o teléfono" placeholder="Buscar por nombre o teléfono"
         value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-        className="min-h-[56px] rounded-xl border-2 border-panel px-4 text-xl focus:border-marca focus:outline-none" />
+        className="min-h-[56px] rounded-lg border border-borde bg-white px-4 shadow-sm text-xl focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none" />
       {clientes.isLoading && <p className="text-xl">Cargando…</p>}
-      {clientes.isError && <p role="alert" className="text-xl font-bold text-peligro">No pudimos cargar los clientes. Probá de nuevo.</p>}
+      {clientes.isError && <p role="alert" className="text-xl font-semibold text-peligro">No pudimos cargar los clientes. Probá de nuevo.</p>}
       {clientes.data && filtrados.length === 0 && <p className="text-xl">No hay clientes para mostrar.</p>}
       <ul className="flex flex-col gap-2">
         {filtrados.map((c) => (
-          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 text-xl shadow">
-            <span className="font-extrabold">{c.nombre ?? 'Sin nombre'}</span>
+          <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 text-xl shadow-sm">
+            <span className="font-semibold">{c.nombre ?? 'Sin nombre'}</span>
             <span>{c.telefono ?? '—'}</span>
-            <span className="text-marca-oscuro">{c.compras} compras</span>
+            <span className="text-tinta">{c.compras} compras</span>
             <span className="text-lg">última: {new Date(c.ultimaCompra).toLocaleDateString('es-AR')}</span>
-            <span className="ml-auto text-2xl font-extrabold text-marca">{formatearPesos(c.total)}</span>
+            <span className="ml-auto text-2xl font-semibold text-marca">{formatearPesos(c.total)}</span>
           </li>
         ))}
       </ul>

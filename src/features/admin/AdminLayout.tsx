@@ -19,7 +19,7 @@ export function AdminLayout() {
             key={ruta}
             to={`/admin/${ruta}`}
             className={({ isActive }) =>
-              `inline-flex min-h-[48px] items-center rounded-xl px-4 text-lg font-bold ${isActive ? 'bg-marca text-white' : 'bg-panel text-marca-oscuro'}`
+              `inline-flex min-h-[48px] items-center rounded-xl px-4 text-lg font-semibold ${isActive ? 'bg-marca text-white' : 'bg-panel text-tinta'}`
             }
           >
             {texto}

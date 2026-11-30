@@ -47,15 +47,15 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold text-marca-oscuro">{titulo}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-tinta">{titulo}</h1>
         <Boton variante="exito" tamano="grande" onClick={() => setEdicion({ ...nuevo })}>+ Nuevo</Boton>
       </div>
       {lista.isLoading && <p className="text-xl">Cargando…</p>}
-      {lista.isError && <p role="alert" className="text-xl font-bold text-peligro">No pudimos cargar la lista. Probá de nuevo.</p>}
-      {error && !edicion && <p role="alert" className="text-xl font-bold text-peligro">{error}</p>}
+      {lista.isError && <p role="alert" className="text-xl font-semibold text-peligro">No pudimos cargar la lista. Probá de nuevo.</p>}
+      {error && !edicion && <p role="alert" className="text-xl font-semibold text-peligro">{error}</p>}
       <ul className="flex flex-col gap-2">
         {(lista.data ?? []).map((f) => (
-          <li key={String(f.id)} className={`flex items-center gap-3 rounded-2xl bg-white p-3 shadow ${f.activo ? '' : 'opacity-60'}`}>
+          <li key={String(f.id)} className={`flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ${f.activo ? '' : 'opacity-60'}`}>
             <div className="flex-1 text-xl">{resumen(f)}</div>
             <Boton variante={f.activo ? 'exito' : 'secundario'} onClick={() => alternarActivo(f)} aria-pressed={Boolean(f.activo)}>
               {f.activo ? 'Activo' : 'Inactivo'}
@@ -70,7 +70,7 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
             {campos.map((c) => (
               <CampoFila key={c.clave} campo={c} valor={edicion[c.clave]} alCambiar={(v) => setEdicion({ ...edicion, [c.clave]: v })} />
             ))}
-            {(errorValidacion ?? error) && <p role="alert" className="text-lg font-bold text-peligro">{errorValidacion ?? error}</p>}
+            {(errorValidacion ?? error) && <p role="alert" className="text-lg font-semibold text-peligro">{errorValidacion ?? error}</p>}
             <Boton type="submit" variante="exito" tamano="grande" disabled={enviando || errorValidacion !== null}>
               {enviando ? 'Guardando…' : 'Guardar'}
             </Boton>
@@ -83,14 +83,14 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
 
 function CampoFila({ campo, valor, alCambiar }: { campo: Campo; valor: unknown; alCambiar: (v: unknown) => void }) {
   const id = useId()
-  const etiqueta = <label htmlFor={id} className="font-bold text-marca-oscuro">{campo.etiqueta}</label>
-  const clases = 'min-h-[48px] w-full rounded-xl border-2 border-panel px-3 text-xl focus:border-marca focus:outline-none'
+  const etiqueta = <label htmlFor={id} className="font-semibold text-tinta">{campo.etiqueta}</label>
+  const clases = 'min-h-[48px] w-full rounded-lg border border-borde bg-white px-3 shadow-sm text-xl focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none'
   switch (campo.tipo) {
     case 'numero':
       return <CampoNumero etiqueta={campo.etiqueta} sufijo={campo.sufijo} valor={valor == null || valor === '' ? null : Number(valor)} alCambiar={alCambiar} />
     case 'check':
       return (
-        <label className="flex min-h-[48px] items-center gap-3 text-xl font-bold text-marca-oscuro">
+        <label className="flex min-h-[48px] items-center gap-3 text-xl font-semibold text-tinta">
           <input type="checkbox" className="h-7 w-7" checked={Boolean(valor)} onChange={(e) => alCambiar(e.target.checked)} />
           {campo.etiqueta}
         </label>

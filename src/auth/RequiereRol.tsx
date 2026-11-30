@@ -11,7 +11,7 @@ export function RequiereRol({ rol, children }: Props) {
   if (!perfil && errorSesion) {
     return (
       <div role="alert" className="flex flex-col items-center gap-4 p-8 text-center">
-        <p className="text-xl font-bold text-peligro">{errorSesion}</p>
+        <p className="text-xl font-semibold text-peligro">{errorSesion}</p>
         <Boton variante="primario" tamano="grande" onClick={reintentar}>
           Reintentar
         </Boton>

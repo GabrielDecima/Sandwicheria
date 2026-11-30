@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { Boton } from './Boton'
+import { X } from 'lucide-react'
 
 type Props = {
   abierto: boolean
@@ -32,15 +32,21 @@ export function Dialogo({ abierto, alCerrar, titulo, children, bloqueado = false
       onClose={() => {
         if (abierto) alCerrar()
       }}
-      className="m-auto w-[min(32rem,92vw)] rounded-2xl p-6 shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[min(34rem,94vw)] rounded-xl border border-borde bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/60"
     >
-      <h2 id={tituloId} className="mb-4 text-2xl font-extrabold text-marca-oscuro">{titulo}</h2>
-      <div>{abierto && children}</div>
-      <div className="mt-6 flex justify-end">
-        <Boton variante="secundario" disabled={bloqueado} onClick={alCerrar}>
-          Cerrar
-        </Boton>
+      <div className="flex items-center justify-between gap-4 border-b border-borde px-6 py-4">
+        <h2 id={tituloId} className="text-xl font-semibold">{titulo}</h2>
+        <button
+          type="button"
+          aria-label="Cerrar"
+          disabled={bloqueado}
+          onClick={alCerrar}
+          className="-mr-2 inline-flex size-12 items-center justify-center rounded-lg text-suave transition-colors hover:bg-panel hover:text-tinta disabled:opacity-40 focus-visible:outline-3 focus-visible:outline-marca"
+        >
+          <X className="size-6" strokeWidth={2.25} />
+        </button>
       </div>
+      <div className="px-6 py-5">{abierto && children}</div>
     </dialog>
   )
 }

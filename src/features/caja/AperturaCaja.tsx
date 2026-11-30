@@ -45,11 +45,11 @@ export function AperturaCaja({ alFallar, alAbrir }: Props) {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <Tarjeta className="flex flex-col gap-4">
-        <h1 className="text-3xl font-extrabold text-marca-oscuro">Abrir caja</h1>
-        <p className="text-lg">¿Con cuánta plata en efectivo arrancás el día?</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-tinta">Abrir caja</h1>
+        <p className="text-lg text-suave">¿Con cuánta plata en efectivo arrancás el día?</p>
         <CampoNumero etiqueta="Efectivo inicial" sufijo="pesos" valor={efectivo} alCambiar={setEfectivo} />
         {error && (
-          <p role="alert" className="rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">
+          <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
             {error}
           </p>
         )}
@@ -58,7 +58,7 @@ export function AperturaCaja({ alFallar, alAbrir }: Props) {
         </Boton>
       </Tarjeta>
       <Dialogo abierto={confirmando} alCerrar={() => setConfirmando(false)} titulo="¿Abrimos la caja?">
-        <p className="mb-4 text-lg">Vas a abrir la caja con:</p>
+        <p className="mb-2 text-lg text-suave">Vas a abrir la caja con:</p>
         <Monto valor={efectivo ?? 0} tamano="xl" className="text-exito" />
         <div className="mt-6">
           <Boton tamano="grande" variante="exito" className="w-full" disabled={enviando} onClick={() => void confirmar()}>

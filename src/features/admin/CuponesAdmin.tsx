@@ -20,7 +20,7 @@ function hoyAR(): string {
 
 /** Inactivo manda sobre Vencido y Activo. */
 export function estadoDeCupon(f: { activo?: unknown; vence_el?: unknown }): { texto: string; color: string } {
-  if (f.activo === false) return { texto: 'Inactivo', color: 'bg-panel text-marca-oscuro' }
+  if (f.activo === false) return { texto: 'Inactivo', color: 'bg-panel text-tinta' }
   if (typeof f.vence_el === 'string' && f.vence_el < hoyAR()) return { texto: 'Vencido', color: 'bg-peligro text-white' }
   return { texto: 'Activo', color: 'bg-exito text-white' }
 }
@@ -47,12 +47,12 @@ export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fil
         const estadoCupon = estadoDeCupon(f)
         return (
           <span className="flex flex-wrap items-center gap-3">
-            <span className="font-extrabold tracking-wide">{String(f.codigo)}</span>
-            <span className="text-2xl font-extrabold text-marca">
+            <span className="font-semibold tracking-wide">{String(f.codigo)}</span>
+            <span className="text-2xl font-semibold text-marca">
               {f.tipo === 'porcentaje' ? `${Number(f.valor)}%` : formatearPesos(Number(f.valor))}
             </span>
             {f.vence_el ? <span className="text-lg">hasta {String(f.vence_el)}</span> : null}
-            <span className={`rounded-lg px-2 text-xl font-bold ${estadoCupon.color}`}>{estadoCupon.texto}</span>
+            <span className={`rounded-lg px-2 text-xl font-semibold ${estadoCupon.color}`}>{estadoCupon.texto}</span>
           </span>
         )
       }}

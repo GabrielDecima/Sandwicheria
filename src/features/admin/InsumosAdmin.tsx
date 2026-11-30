@@ -21,8 +21,8 @@ export function InsumosAdmin() {
       validar={(f) => (String(f.nombre ?? '').trim() ? null : 'Escribí un nombre.')}
       resumen={(f) => (
         <span>
-          <span className="font-bold">{String(f.nombre)}</span>
-          <span className="ml-3 text-lg text-marca-oscuro">
+          <span className="font-semibold">{String(f.nombre)}</span>
+          <span className="ml-3 text-lg text-tinta">
             mínimo {formatearCantidad(Number(f.stock_minimo ?? 0), f.unidad as 'g' | 'ml' | 'unidad')}
           </span>
         </span>

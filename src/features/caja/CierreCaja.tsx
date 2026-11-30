@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CircleAlert, CircleCheck } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import {
@@ -22,23 +23,31 @@ type Accion = Sobrante['accion']
 type Edicion = { cantidad: number | null; accion: Accion }
 
 function Diferencia({ diferencia }: { diferencia: number }) {
-  if (diferencia === 0) return <span className="text-4xl font-extrabold text-exito">Cuadra</span>
-  if (diferencia > 0)
-    return <span className="text-4xl font-extrabold text-miga">Sobran {formatearPesos(diferencia)}</span>
-  return <span className="text-4xl font-extrabold text-peligro">Faltan {formatearPesos(-diferencia)}</span>
+  const [estilo, Icono, texto] =
+    diferencia === 0
+      ? ['border-exito/30 bg-exito-suave text-exito', CircleCheck, 'Cuadra']
+      : diferencia > 0
+        ? ['border-miga/60 bg-miga-suave text-amber-800', CircleAlert, `Sobran ${formatearPesos(diferencia)}`]
+        : ['border-peligro/30 bg-peligro-suave text-peligro', CircleAlert, `Faltan ${formatearPesos(-diferencia)}`]
+  return (
+    <span className={`inline-flex items-center gap-3 rounded-lg border px-4 py-2 text-3xl font-semibold tracking-tight tabular-nums ${estilo}`}>
+      <Icono aria-hidden="true" className="size-8 shrink-0" />
+      <span>{texto}</span>
+    </span>
+  )
 }
 
 function ResumenFinal({ resumen }: { resumen: ResumenCaja }) {
   return (
     <Tarjeta className="mx-auto flex max-w-xl flex-col gap-4">
-      <h1 className="text-3xl font-extrabold text-marca-oscuro">Caja cerrada</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-tinta">Caja cerrada</h1>
       <Diferencia diferencia={resumen.diferencia ?? 0} />
-      <dl className="flex flex-col gap-1 text-2xl">
-        <div className="flex justify-between"><dt>Ventas ({resumen.cantidadVentas})</dt><dd className="font-bold">{formatearPesos(resumen.totalVentas)}</dd></div>
-        <div className="flex justify-between"><dt>Efectivo esperado</dt><dd className="font-bold">{formatearPesos(resumen.efectivoEsperado)}</dd></div>
-        <div className="flex justify-between"><dt>Efectivo contado</dt><dd className="font-bold">{formatearPesos(resumen.efectivoContado ?? 0)}</dd></div>
+      <dl className="flex flex-col divide-y divide-borde rounded-lg border border-borde text-xl">
+        <div className="flex justify-between px-4 py-3"><dt className="text-suave">Ventas ({resumen.cantidadVentas})</dt><dd className="font-semibold tabular-nums">{formatearPesos(resumen.totalVentas)}</dd></div>
+        <div className="flex justify-between px-4 py-3"><dt className="text-suave">Efectivo esperado</dt><dd className="font-semibold tabular-nums">{formatearPesos(resumen.efectivoEsperado)}</dd></div>
+        <div className="flex justify-between px-4 py-3"><dt className="text-suave">Efectivo contado</dt><dd className="font-semibold tabular-nums">{formatearPesos(resumen.efectivoContado ?? 0)}</dd></div>
       </dl>
-      <Link to="/caja" className="min-h-[72px] rounded-2xl bg-marca px-5 text-center text-[22px] font-extrabold leading-[72px] text-white">
+      <Link to="/caja" className="flex min-h-[64px] items-center justify-center rounded-xl bg-marca px-5 text-xl font-semibold text-white shadow-sm transition-colors hover:bg-marca-oscuro">
         Volver a Caja
       </Link>
     </Tarjeta>
@@ -66,16 +75,16 @@ export function CierreCaja() {
   if (final) return <ResumenFinal resumen={final} />
   if (caja.isLoading) return <p className="text-xl">Cargando…</p>
   if (caja.isError)
-    return <p role="alert" className="text-xl font-bold text-peligro">{mensajeError(caja.error)}</p>
+    return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(caja.error)}</p>
   if (!caja.data)
     return (
       <Tarjeta className="mx-auto flex max-w-xl flex-col gap-4">
-        <h1 className="text-3xl font-extrabold text-marca-oscuro">No hay caja abierta</h1>
-        <Link to="/caja" className="text-xl font-bold text-marca underline">Ir a abrir la caja</Link>
+        <h1 className="text-3xl font-semibold tracking-tight text-tinta">No hay caja abierta</h1>
+        <Link to="/caja" className="text-xl font-semibold text-marca underline">Ir a abrir la caja</Link>
       </Tarjeta>
     )
   if (resumenQ.isError || preparadosQ.isError)
-    return <p role="alert" className="text-xl font-bold text-peligro">{mensajeError(resumenQ.error ?? preparadosQ.error)}</p>
+    return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(resumenQ.error ?? preparadosQ.error)}</p>
   if (!resumenQ.data || !preparadosQ.data) return <p className="text-xl">Cargando…</p>
 
   const resumen = resumenQ.data
@@ -119,29 +128,29 @@ export function CierreCaja() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="text-3xl font-extrabold text-marca-oscuro">Cerrar caja</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-tinta">Cerrar caja</h1>
 
       <Tarjeta className="flex flex-col gap-3">
-        <h2 className="text-2xl font-extrabold text-marca-oscuro">Ventas del turno</h2>
-        <ul className="flex flex-col gap-1 text-2xl">
+        <h2 className="text-xl font-semibold text-tinta">Ventas del turno</h2>
+        <ul className="flex flex-col divide-y divide-borde text-xl">
           {resumen.porMedio.map((m) => (
-            <li key={m.medioPagoId} className="flex justify-between">
-              <span>{m.nombre} ({m.cantidad})</span>
-              <span className="font-bold">{formatearPesos(m.total)}</span>
+            <li key={m.medioPagoId} className="flex justify-between py-2">
+              <span>{m.nombre} <span className="text-suave">({m.cantidad})</span></span>
+              <span className="font-semibold tabular-nums">{formatearPesos(m.total)}</span>
             </li>
           ))}
-          {resumen.porMedio.length === 0 && <li>Todavía no hubo ventas.</li>}
+          {resumen.porMedio.length === 0 && <li className="py-2 text-suave">Todavía no hubo ventas.</li>}
         </ul>
-        <div className="flex justify-between border-t border-panel pt-2 text-2xl">
-          <span>Total vendido</span>
-          <span className="font-extrabold">{formatearPesos(resumen.totalVentas)}</span>
+        <div className="flex justify-between border-t border-borde pt-3 text-xl">
+          <span className="font-semibold">Total vendido</span>
+          <span className="text-2xl font-semibold tabular-nums">{formatearPesos(resumen.totalVentas)}</span>
         </div>
       </Tarjeta>
 
       <Tarjeta className="flex flex-col gap-3">
-        <p className="text-xl">Efectivo esperado en caja</p>
-        <Monto valor={resumen.efectivoEsperado} tamano="xl" className="text-marca-oscuro" />
-        <p className="text-2xl">Inicial {formatearPesos(resumen.efectivoInicial)} + ventas en efectivo {formatearPesos(resumen.ventasEfectivo)}</p>
+        <p className="text-sm font-semibold tracking-wider text-suave uppercase">Efectivo esperado en caja</p>
+        <Monto valor={resumen.efectivoEsperado} tamano="xl" className="text-tinta" />
+        <p className="text-lg text-suave">Inicial {formatearPesos(resumen.efectivoInicial)} + ventas en efectivo {formatearPesos(resumen.ventasEfectivo)}</p>
         <CampoNumero etiqueta="Efectivo contado" sufijo="pesos" valor={contado} alCambiar={setContado} />
         <div aria-live="polite" className="min-h-[48px]">
           {diferencia !== null && <Diferencia diferencia={diferencia} />}
@@ -150,12 +159,12 @@ export function CierreCaja() {
 
       {sobrantes.length > 0 && (
         <Tarjeta className="flex flex-col gap-4">
-          <h2 className="text-2xl font-extrabold text-marca-oscuro">Preparados que sobraron</h2>
-          <p className="text-base">Contá cuántos quedan y decidí si los tirás o los guardás para mañana.</p>
+          <h2 className="text-xl font-semibold text-tinta">Preparados que sobraron</h2>
+          <p className="text-base text-suave">Contá cuántos quedan y decidí si los tirás o los guardás para mañana.</p>
           {sobrantes.map((p) => {
             const ed = editado(p.productoId, p.disponibles)
             return (
-              <div key={p.productoId} className="flex flex-col gap-2 border-t border-panel pt-3">
+              <div key={p.productoId} className="flex flex-col gap-2 border-t border-borde pt-3">
                 <CampoNumero
                   etiqueta={p.nombre}
                   sufijo="u."
@@ -183,21 +192,21 @@ export function CierreCaja() {
       )}
 
       {cantidadInvalida && (
-        <p role="alert" className="text-lg font-bold text-peligro">
+        <p role="alert" className="text-lg font-semibold text-peligro">
           Revisá las cantidades de los preparados: tienen que ser números enteros.
         </p>
       )}
-      {error && <p role="alert" className="rounded-xl bg-peligro/10 p-3 text-lg font-bold text-peligro">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">{error}</p>}
 
       <Boton tamano="grande" variante="peligro" disabled={contado === null || cantidadInvalida} onClick={() => setConfirmando(true)}>
         Cerrar caja
       </Boton>
 
       <Dialogo abierto={confirmando} alCerrar={() => setConfirmando(false)} titulo="¿Cerramos la caja?">
-        <p className="mb-2 text-lg">Contaste:</p>
+        <p className="mb-1 text-lg text-suave">Contaste:</p>
         <Monto valor={contado ?? 0} tamano="lg" />
-        {diferencia !== null && <div className="mt-2"><Diferencia diferencia={diferencia} /></div>}
-        <p className="mt-4 text-lg">Después de cerrar no se pueden cargar más ventas en este turno.</p>
+        {diferencia !== null && <div className="mt-3"><Diferencia diferencia={diferencia} /></div>}
+        <p className="mt-4 text-lg text-suave">Después de cerrar no se pueden cargar más ventas en este turno.</p>
         <div className="mt-6">
           <Boton tamano="grande" variante="peligro" className="w-full" disabled={enviando} onClick={() => void cerrar()}>
             {enviando ? 'Cerrando…' : 'Sí, cerrar caja'}
