@@ -12,14 +12,25 @@ const fallo = (codigo: string, status = 400) => responder({ error: codigo }, sta
 
 const BAN_PERMANENTE = '876000h'
 
+/** Clave con permisos de administración. Primero la que inyecta Supabase (claves nuevas sb_secret_…),
+ *  después la cargada a mano (CLAVE_SECRETA) y por último las legacy (entorno local). */
+function claveAdmin(): string {
+  try {
+    const mapa = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? 'null') as Record<string, string> | null
+    const nueva = mapa?.default ?? (mapa ? Object.values(mapa)[0] : undefined)
+    if (nueva) return nueva
+  } catch {
+    console.error('SUPABASE_SECRET_KEYS con formato inesperado')
+  }
+  return Deno.env.get('CLAVE_SECRETA') ?? Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return fallo('USUARIO_INVALIDO')
 
   const url = Deno.env.get('SUPABASE_URL')!
-  // CLAVE_SECRETA: clave secreta nueva (sb_secret_…) cargada con `supabase secrets set`; las legacy quedan de respaldo.
-  const clave = Deno.env.get('CLAVE_SECRETA') ?? Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  const admin = createClient(url, clave, {
+  const admin = createClient(url, claveAdmin(), {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
@@ -35,10 +46,12 @@ Deno.serve(async (req) => {
   let autorizado = false
   let quienId: string | null = null
   if (jwt) {
-    const { data } = await admin.auth.getUser(jwt)
+    const { data, error: errorSesion } = await admin.auth.getUser(jwt)
+    if (errorSesion) console.error('getUser falló:', errorSesion.message)
     if (data.user) {
-      const { data: perfil } = await admin
+      const { data: perfil, error: errorPerfil } = await admin
         .from('perfiles').select('rol, activo').eq('id', data.user.id).maybeSingle()
+      if (errorPerfil) console.error('lectura de perfil falló:', errorPerfil.message)
       autorizado = perfil?.rol === 'encargado' && perfil.activo === true
       if (autorizado) quienId = data.user.id
     }
