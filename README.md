@@ -51,9 +51,11 @@ Las pruebas de integración de `tests/integracion` necesitan `SUPABASE_URL` y `S
 2. Vincular y subir la base y la función:
    ```bash
    npx supabase link --project-ref <ref>
-   npx supabase db push               # NO correr seed.sql en producción
-   npx supabase functions deploy usuarios --no-verify-jwt
+   npx supabase db push --remote                              # NO correr seed.sql en producción
+   npx supabase functions deploy usuarios --no-verify-jwt --remote
    ```
+   Con la CLI v3, sin `--remote` los comandos apuntan a la base local. En Windows con PowerShell, si aparece
+   "la ejecución de scripts está deshabilitada", usar `npx.cmd` en lugar de `npx`.
    La función valida la sesión por su cuenta (y permite el arranque sin sesión), por eso se despliega con
    `--no-verify-jwt` (también queda declarado en `supabase/config.jsonc`).
 3. En Supabase → Authentication → Sign In / Providers: desactivar **"Allow new users to sign up"**. Los usuarios los
