@@ -1,5 +1,5 @@
 begin; \ir _helpers.psql
-select plan(32);
+select plan(34);
 grant usage on schema tests to authenticated;
 
 select tests.crear_usuario('caje','cajero') as cajero \gset
@@ -79,6 +79,11 @@ select is(panel_hoy()->'caja'->>'abierta_por', 'enca', 'panel: caja abierta');
 select is((panel_hoy()->>'alertas_stock')::int, 2, 'panel: insumo en alerta y negativo');
 select is((select diferencia from reporte_cajas((now() at time zone 'America/Argentina/Buenos_Aires')::date, (now() at time zone 'America/Argentina/Buenos_Aires')::date)), null, 'caja abierta sin diferencia');
 select is((select efectivo_esperado from reporte_cajas((now() at time zone 'America/Argentina/Buenos_Aires')::date, (now() at time zone 'America/Argentina/Buenos_Aires')::date)), 2500::numeric, 'caja abierta: esperado calculado');
+
+-- Caja cerrada modificada después: se informa el esperado original y el actual
+select is((select esperado_actual from reporte_cajas('2026-03-10','2026-03-10')), null, 'sin modificar: no hay esperado actual');
+select anular_venta((select id from ventas where client_uuid = '00000000-0000-0000-0000-000000000303'), 'error de carga');
+select is((select esperado_actual from reporte_cajas('2026-03-10','2026-03-10')), 19000::numeric, 'modificada: esperado actual recalculado');
 
 -- Permisos
 select tests.login(:'cajero');

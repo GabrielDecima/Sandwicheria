@@ -1,5 +1,5 @@
 begin; \ir _helpers.psql
-select plan(20);
+select plan(23);
 
 select tests.crear_usuario('caje','cajero') as cajero \gset
 select tests.crear_usuario('enca','encargado') as encargado \gset
@@ -61,9 +61,17 @@ select ok((select antes->'lineas' is not null and despues->'lineas' is not null
                   and antes->'lineas'->0->'mods'->0 is not null
            from auditoria where registro_id = :'v2' and accion = 'editar'), 'auditoría con antes y después');
 
+-- editar sin tocar el cliente: lo conserva
+select registrar_venta('{"client_uuid":"00000000-0000-0000-0000-000000000203","medio_pago_id":"00000000-0000-0000-0000-0000000000f2","cliente":{"nombre":"Ana","telefono":"1155551234"},"lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b1","cantidad":1}]}'::jsonb)->>'id' as v3 \gset
+select ok((select cliente_id is not null from ventas where id = :'v3'), 'la venta nace con cliente');
+select editar_venta(:'v3', '{"medio_pago_id":"00000000-0000-0000-0000-0000000000f2","lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b1","cantidad":2}]}'::jsonb);
+select ok((select cliente_id is not null from ventas where id = :'v3'), 'editar sin clave cliente conserva el cliente');
+select editar_venta(:'v3', '{"medio_pago_id":"00000000-0000-0000-0000-0000000000f2","cliente":null,"lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b1","cantidad":1}]}'::jsonb);
+select ok((select cliente_id is not null from ventas where id = :'v3'), 'cliente null en el payload tampoco lo borra');
+
 -- editar con la caja cerrada: marca la caja y no toca el resumen
 select cerrar_caja(:'caja', 0, '[]');
 select editar_venta(:'v2', '{"medio_pago_id":"00000000-0000-0000-0000-0000000000f2","lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b1","cantidad":1}]}'::jsonb);
 select is((select modificada_post_cierre from cajas where id = :'caja'), true, 'caja marcada como modificada');
-select is((select (resumen_cierre->>'total_ventas')::numeric from cajas where id = :'caja'), 6000::numeric, 'resumen_cierre intacto');
+select is((select (resumen_cierre->>'total_ventas')::numeric from cajas where id = :'caja'), 9000::numeric, 'resumen_cierre intacto');
 select * from finish(); rollback;
