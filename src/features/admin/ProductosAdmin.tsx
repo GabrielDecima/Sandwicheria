@@ -40,30 +40,32 @@ export function ProductosAdmin() {
         <h1 className="text-3xl font-semibold tracking-tight text-tinta">Productos</h1>
         <Boton variante="exito" tamano="grande" onClick={() => void abrir()}>+ Nuevo</Boton>
       </div>
-      {productos.isLoading && <p className="text-xl">Cargando…</p>}
-      {(errorCarga || (error && !edicion)) && <p role="alert" className="text-xl font-semibold text-peligro">{errorCarga ?? error}</p>}
-      <ul className="flex flex-col gap-2">
+      {productos.isLoading && <p className="text-lg text-suave">Cargando…</p>}
+      {(errorCarga || (error && !edicion)) && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{errorCarga ?? error}</p>}
+      <ul className="flex flex-col divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-white shadow-sm empty:hidden">
         {(productos.data ?? []).map((f) => (
-          <li key={String(f.id)} className={`flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 shadow-sm ${f.activo ? '' : 'opacity-60'}`}>
-            <div className="flex flex-1 flex-wrap items-center gap-3 text-xl">
+          <li key={String(f.id)} className={`flex flex-wrap items-center gap-3 px-4 py-3  ${f.activo ? '' : 'opacity-60'}`}>
+            <div className="flex flex-1 flex-wrap items-center gap-3 text-lg">
               <span className="font-semibold">{String(f.nombre)}</span>
-              <span className="text-2xl font-semibold text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
-              {f.tipo === 'combo' && <span className="rounded-lg bg-miga px-2 font-semibold">Combo</span>}
-              {Boolean(f.de_antemano) && <span className="rounded-lg bg-panel px-2 font-semibold">De antemano</span>}
-              {nombreCategoria(f.categoria_id) && <span className="text-lg text-tinta">{String(nombreCategoria(f.categoria_id))}</span>}
+              <span className="text-lg font-semibold tabular-nums text-marca">{formatearPesos(Number(f.precio ?? 0))}</span>
+              {f.tipo === 'combo' && <span className="rounded-md bg-miga-suave px-2.5 py-0.5 text-base font-semibold text-amber-900">Combo</span>}
+              {Boolean(f.de_antemano) && <span className="rounded-md bg-panel px-2.5 py-0.5 text-base font-medium text-suave">De antemano</span>}
+              {nombreCategoria(f.categoria_id) && <span className="text-base text-suave">{String(nombreCategoria(f.categoria_id))}</span>}
             </div>
             <Boton
-              variante={f.activo ? 'exito' : 'secundario'}
+              variante="secundario"
+              className="min-w-[8.5rem]"
               aria-pressed={Boolean(f.activo)}
               onClick={() => void enviar(() => guardarFila('productos', { id: f.id, activo: !f.activo }), () => refrescar('productos'))}
             >
+              <span aria-hidden="true" className={`size-2.5 rounded-full ${f.activo ? 'bg-exito' : 'bg-borde'}`} />
               {f.activo ? 'Activo' : 'Inactivo'}
             </Boton>
             <Boton variante="secundario" onClick={() => void abrir(String(f.id))}>Editar</Boton>
           </li>
         ))}
       </ul>
-      <Dialogo abierto={edicion !== null} alCerrar={() => setEdicion(null)} titulo={edicion?.id ? 'Editar producto' : 'Nuevo producto'} bloqueado={enviando}>
+      <Dialogo abierto={edicion !== null} alCerrar={() => setEdicion(null)} titulo={edicion?.id ? 'Editar producto' : 'Nuevo producto'} bloqueado={enviando} ancho="ancho">
         {edicion && (
           <EditorProducto
             key={edicion.id ?? 'nuevo'}

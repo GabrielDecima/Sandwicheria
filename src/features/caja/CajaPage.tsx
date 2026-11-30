@@ -11,8 +11,8 @@ export function CajaPage() {
   const caja = useCajaActual()
   // El aviso sobrevive al cambio de vista: si abrir falló porque ya estaba abierta, se ve en la vista de caja abierta.
   const [aviso, setAviso] = useState<string | null>(null)
-  if (caja.isLoading) return <p className="text-xl">Cargando…</p>
-  if (caja.isError) return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(caja.error)}</p>
+  if (caja.isLoading) return <p className="text-lg text-suave">Cargando…</p>
+  if (caja.isError) return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{mensajeError(caja.error)}</p>
   if (!caja.data)
     return (
       <div className="flex flex-col gap-4">

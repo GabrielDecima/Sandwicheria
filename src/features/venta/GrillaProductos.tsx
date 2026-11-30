@@ -25,7 +25,7 @@ export function GrillaProductos({ categorias, productos, preparados, alElegir }:
 
   return (
     <section aria-label="Productos" className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Categorías" className="flex gap-2 overflow-x-auto pb-1">
+      <div role="tablist" aria-label="Categorías" className="sin-barra flex gap-2 overflow-x-auto pb-1">
         {pestanas.map((c, i) => {
           const sel = c.id === activa?.id
           const color = COLORES[i % COLORES.length]

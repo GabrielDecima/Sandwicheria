@@ -12,14 +12,14 @@ const SECCIONES = [
 
 export function AdminLayout() {
   return (
-    <div className="flex flex-col gap-4">
-      <nav aria-label="Administración" className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-5">
+      <nav aria-label="Administración" className="sin-barra -mx-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-borde px-4 lg:mx-0 lg:px-0">
         {SECCIONES.map(([ruta, texto]) => (
           <NavLink
             key={ruta}
             to={`/admin/${ruta}`}
             className={({ isActive }) =>
-              `inline-flex min-h-[48px] items-center rounded-xl px-4 text-lg font-semibold ${isActive ? 'bg-marca text-white' : 'bg-panel text-tinta'}`
+              `-mb-px inline-flex min-h-[52px] shrink-0 items-center border-b-[3px] px-4 text-lg font-medium transition-colors ${isActive ? 'border-marca text-marca' : 'border-transparent text-suave hover:text-tinta'}`
             }
           >
             {texto}

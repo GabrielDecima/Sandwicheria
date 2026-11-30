@@ -20,9 +20,9 @@ function hoyAR(): string {
 
 /** Inactivo manda sobre Vencido y Activo. */
 export function estadoDeCupon(f: { activo?: unknown; vence_el?: unknown }): { texto: string; color: string } {
-  if (f.activo === false) return { texto: 'Inactivo', color: 'bg-panel text-tinta' }
-  if (typeof f.vence_el === 'string' && f.vence_el < hoyAR()) return { texto: 'Vencido', color: 'bg-peligro text-white' }
-  return { texto: 'Activo', color: 'bg-exito text-white' }
+  if (f.activo === false) return { texto: 'Inactivo', color: 'bg-panel text-suave' }
+  if (typeof f.vence_el === 'string' && f.vence_el < hoyAR()) return { texto: 'Vencido', color: 'bg-peligro-suave text-peligro' }
+  return { texto: 'Activo', color: 'bg-exito-suave text-exito' }
 }
 
 export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fila) => Promise<void> }) {
@@ -47,12 +47,12 @@ export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fil
         const estadoCupon = estadoDeCupon(f)
         return (
           <span className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold tracking-wide">{String(f.codigo)}</span>
-            <span className="text-2xl font-semibold text-marca">
+            <span className="rounded-md border border-dashed border-marca/40 bg-marca-suave px-2 font-mono font-semibold tracking-wider text-marca">{String(f.codigo)}</span>
+            <span className="text-lg font-semibold tabular-nums text-marca">
               {f.tipo === 'porcentaje' ? `${Number(f.valor)}%` : formatearPesos(Number(f.valor))}
             </span>
-            {f.vence_el ? <span className="text-lg">hasta {String(f.vence_el)}</span> : null}
-            <span className={`rounded-lg px-2 text-xl font-semibold ${estadoCupon.color}`}>{estadoCupon.texto}</span>
+            {f.vence_el ? <span className="text-base text-suave">hasta {String(f.vence_el)}</span> : null}
+            <span className={`rounded-md px-2.5 py-0.5 text-base font-semibold ${estadoCupon.color}`}>{estadoCupon.texto}</span>
           </span>
         )
       }}

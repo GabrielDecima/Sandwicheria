@@ -66,7 +66,7 @@ export function PanelPedido({ pedido, alTocarLinea, alAbrirDescuento, alCobrar }
                   className="flex min-h-[68px] w-full items-start justify-between gap-3 px-5 py-3 text-left transition-colors hover:bg-panel focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-marca"
                 >
                   <span className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex min-w-10 justify-center rounded-md bg-marca-suave px-2 py-0.5 text-lg font-semibold tabular-nums text-marca">
+                    <span className="mt-0.5 inline-flex min-w-10 shrink-0 justify-center whitespace-nowrap rounded-md bg-marca-suave px-2 py-0.5 text-lg font-semibold tabular-nums text-marca">
                       {l.cantidad} ×
                     </span>
                     {' '}

@@ -31,8 +31,8 @@ function ordenar(insumos: StockInsumo[]): StockInsumo[] {
 }
 
 function Cargando({ q }: { q: { isLoading: boolean; isError: boolean } }) {
-  if (q.isLoading) return <p className="text-xl">Cargando…</p>
-  if (q.isError) return <p role="alert" className="text-xl font-semibold text-peligro">No pudimos cargar el stock. Revisá la conexión y probá de nuevo.</p>
+  if (q.isLoading) return <p className="text-lg text-suave">Cargando…</p>
+  if (q.isError) return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">No pudimos cargar el stock. Revisá la conexión y probá de nuevo.</p>
   return null
 }
 
@@ -41,17 +41,17 @@ function Historial({ insumo }: { insumo: StockInsumo }) {
   const movimientos = q.data ?? []
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-lg">
-        Stock actual: <span className="text-2xl font-semibold">{formatearCantidad(insumo.stock, insumo.unidad)}</span>
+      <p className="text-lg text-suave">
+        Stock actual: <span className="text-2xl font-semibold text-tinta tabular-nums">{formatearCantidad(insumo.stock, insumo.unidad)}</span>
       </p>
       <Cargando q={q} />
       {q.data && movimientos.length === 0 && <p className="text-lg">Todavía no hay movimientos.</p>}
-      <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto">
+      <ul className="flex max-h-[50vh] flex-col divide-y divide-borde overflow-y-auto rounded-lg border border-borde">
         {movimientos.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 rounded-xl bg-panel px-3 py-2">
+          <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <div>
               <p className="font-semibold">{TIPO_MOVIMIENTO[m.tipo]}</p>
-              <p className="text-base">
+              <p className="text-base text-suave">
                 {new Date(m.creadoEn).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}
                 {m.motivo ? ` · ${m.motivo}` : ''}
               </p>
@@ -71,13 +71,13 @@ function TarjetaPreparado({ producto, alPreparar }: { producto: Preparado; alPre
   const negativo = producto.disponibles < 0
   return (
     <Tarjeta className="flex flex-col gap-3">
-      <h3 className="text-2xl font-semibold text-tinta">{producto.nombre}</h3>
+      <h3 className="text-xl font-semibold text-tinta">{producto.nombre}</h3>
       <div className="flex items-baseline gap-2">
-        <span className={`text-5xl font-semibold tabular-nums ${negativo ? 'text-peligro' : producto.disponibles === 0 ? 'text-amber-700' : 'text-tinta'}`}>
+        <span className={`text-5xl font-semibold tracking-tight tabular-nums ${negativo ? 'text-peligro' : producto.disponibles === 0 ? 'text-amber-700' : 'text-tinta'}`}>
           {producto.disponibles}
         </span>
-        <span className="text-xl">disponibles</span>
-        {negativo && <span className="rounded-lg bg-peligro px-2 py-1 text-xl font-semibold text-white">Negativo</span>}
+        <span className="text-lg text-suave">disponibles</span>
+        {negativo && <span className="rounded-md bg-peligro-suave px-2.5 py-0.5 text-base font-semibold text-peligro">Negativo</span>}
       </div>
       <Boton tamano="grande" onClick={alPreparar}>Registrar preparación</Boton>
     </Tarjeta>
@@ -94,27 +94,27 @@ function FilaInsumo({
   alAbrir: (a: Accion) => void
 }) {
   const estado = insumo.negativo ? 'Negativo' : insumo.enAlerta ? 'Bajo mínimo' : null
-  const fondo = insumo.negativo ? 'border-peligro border border-peligro/30 bg-peligro-suave' : insumo.enAlerta ? 'border-miga bg-miga/20' : 'border-borde bg-white'
+  const franja = insumo.negativo ? 'border-l-peligro' : insumo.enAlerta ? 'border-l-miga' : 'border-l-borde'
   return (
-    <li className={`flex flex-wrap items-center gap-3 rounded-xl border-2 p-3 ${fondo}`}>
+    <li className={`flex flex-wrap items-center gap-3 rounded-xl border border-l-[6px] border-borde bg-white p-4 shadow-sm ${franja}`}>
       <button
         type="button"
         onClick={() => alAbrir({ tipo: 'historial', insumo })}
         aria-label={`Ver movimientos de ${insumo.nombre}`}
         className="flex min-h-[48px] min-w-[12rem] flex-1 flex-col items-start text-left"
       >
-        <span className="text-xl font-semibold">{insumo.nombre}</span>
+        <span className="text-lg font-semibold">{insumo.nombre}</span>
         <span className="flex flex-wrap items-center gap-2">
-          <span className={`text-2xl font-semibold tabular-nums ${insumo.negativo ? 'text-peligro' : ''}`}>
+          <span className={`text-2xl font-semibold tracking-tight tabular-nums ${insumo.negativo ? 'text-peligro' : ''}`}>
             {formatearCantidad(insumo.stock, insumo.unidad)}
           </span>
           {estado && (
-            <span className={`rounded-lg px-2 py-1 text-xl font-semibold ${insumo.negativo ? 'bg-peligro text-white' : 'bg-miga text-tinta'}`}>
+            <span className={`rounded-md px-2.5 py-0.5 text-base font-semibold ${insumo.negativo ? 'bg-peligro-suave text-peligro' : 'bg-miga-suave text-amber-900'}`}>
               {estado}
             </span>
           )}
         </span>
-        <span className="text-base text-tinta">Mínimo: {formatearCantidad(insumo.stockMinimo, insumo.unidad)}</span>
+        <span className="text-base text-suave">Mínimo: {formatearCantidad(insumo.stockMinimo, insumo.unidad)}</span>
       </button>
       <div className="flex gap-2">
         <Boton onClick={() => alAbrir({ tipo: 'compra', insumo })}>Cargar compra</Boton>
@@ -166,7 +166,7 @@ export function StockPage() {
       {pestana === 'preparados' && (
         <section role="tabpanel" className="flex flex-col gap-3">
           <Cargando q={preparados} />
-          {preparados.data?.length === 0 && <p className="text-xl">No hay productos que se preparen de antemano.</p>}
+          {preparados.data?.length === 0 && <p className="rounded-xl border border-dashed border-borde bg-white p-6 text-lg text-suave">No hay productos que se preparen de antemano.</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             {preparados.data?.map((p) => (
               <TarjetaPreparado key={p.productoId} producto={p} alPreparar={() => setAccion({ tipo: 'preparar', producto: p })} />

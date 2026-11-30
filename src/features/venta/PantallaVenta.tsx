@@ -131,7 +131,7 @@ export function PantallaVenta() {
   if (!catalogo.data)
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-xl font-semibold text-peligro">
+        <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">
           {mensajeError(catalogo.error)}
         </p>
         <Boton onClick={() => void catalogo.refetch()}>Reintentar</Boton>

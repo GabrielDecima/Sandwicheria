@@ -73,9 +73,9 @@ export function CierreCaja() {
   const [final, setFinal] = useState<ResumenCaja | null>(null)
 
   if (final) return <ResumenFinal resumen={final} />
-  if (caja.isLoading) return <p className="text-xl">Cargando…</p>
+  if (caja.isLoading) return <p className="text-lg text-suave">Cargando…</p>
   if (caja.isError)
-    return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(caja.error)}</p>
+    return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{mensajeError(caja.error)}</p>
   if (!caja.data)
     return (
       <Tarjeta className="mx-auto flex max-w-xl flex-col gap-4">
@@ -84,8 +84,8 @@ export function CierreCaja() {
       </Tarjeta>
     )
   if (resumenQ.isError || preparadosQ.isError)
-    return <p role="alert" className="text-xl font-semibold text-peligro">{mensajeError(resumenQ.error ?? preparadosQ.error)}</p>
-  if (!resumenQ.data || !preparadosQ.data) return <p className="text-xl">Cargando…</p>
+    return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{mensajeError(resumenQ.error ?? preparadosQ.error)}</p>
+  if (!resumenQ.data || !preparadosQ.data) return <p className="text-lg text-suave">Cargando…</p>
 
   const resumen = resumenQ.data
   const sobrantes = preparadosQ.data.filter((p) => p.disponibles > 0)
@@ -192,7 +192,7 @@ export function CierreCaja() {
       )}
 
       {cantidadInvalida && (
-        <p role="alert" className="text-lg font-semibold text-peligro">
+        <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">
           Revisá las cantidades de los preparados: tienen que ser números enteros.
         </p>
       )}

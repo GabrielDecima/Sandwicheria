@@ -64,8 +64,8 @@ export function DetalleVenta() {
     void qc.invalidateQueries({ queryKey: ['ventas'] })
   }
 
-  if (venta.isLoading) return <p className="text-xl">Cargando…</p>
-  if (!venta.data) return <p role="alert" className="text-xl font-semibold text-peligro">No pudimos cargar la venta. Probá de nuevo.</p>
+  if (venta.isLoading) return <p className="text-lg text-suave">Cargando…</p>
+  if (!venta.data) return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">No pudimos cargar la venta. Probá de nuevo.</p>
   const v = venta.data
   const editable = esEncargado && v.estado === 'registrada'
   const totalNuevo = edicion ? calcularTotales(edicion).total : v.total
@@ -92,38 +92,38 @@ export function DetalleVenta() {
   const linea = edicion?.lineas.find((l) => l.key === lineaAbierta) ?? null
 
   return (
-    <section className="flex flex-col gap-4">
-      <Link to="/ventas" className="text-lg font-semibold text-marca underline">← Volver a ventas</Link>
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+      <Link to="/ventas" className="inline-flex w-fit items-center gap-1 text-lg font-medium text-marca hover:underline">← Volver a ventas</Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-tinta">Venta #{v.numero}</h1>
-        {v.estado === 'anulada' && <span className="rounded-lg bg-peligro px-2 text-xl font-semibold text-white">Anulada</span>}
-        {v.editada && <span className="rounded-lg bg-miga px-2 text-xl font-semibold">Editada</span>}
+        {v.estado === 'anulada' && <span className="rounded-md bg-peligro-suave px-2.5 py-0.5 text-base font-semibold text-peligro">Anulada</span>}
+        {v.editada && <span className="rounded-md bg-miga-suave px-2.5 py-0.5 text-base font-semibold text-amber-900">Editada</span>}
       </div>
-      <p className="text-xl">{fechaHora(v.creado_en)} · {v.medio_pago_nombre}{v.cliente_nombre ? ` · ${v.cliente_nombre}` : ''}</p>
-      {v.motivo_anulacion && <p className="text-xl">Motivo de anulación: <strong>{v.motivo_anulacion}</strong></p>}
+      <p className="text-lg text-suave">{fechaHora(v.creado_en)} · {v.medio_pago_nombre}{v.cliente_nombre ? ` · ${v.cliente_nombre}` : ''}</p>
+      {v.motivo_anulacion && <p className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg">Motivo de anulación: <strong>{v.motivo_anulacion}</strong></p>}
 
       {!edicion ? (
-        <ul className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow-sm">
+        <ul className="flex flex-col divide-y divide-borde rounded-xl border border-borde bg-white px-5 shadow-sm">
           {v.lineas.map((l) => (
-            <li key={l.id} className="flex flex-wrap items-baseline gap-2 text-xl">
+            <li key={l.id} className="flex flex-wrap items-baseline gap-2 py-3 text-lg">
               <span className="font-semibold">{l.cantidad} × {l.producto_nombre}</span>
               {l.mods.length > 0 && (
-                <span className="text-lg text-tinta">
+                <span className="text-base text-suave">
                   {l.mods.map((m) => (m.tipo === 'quitar' ? `sin ${m.insumo_nombre}` : `+${m.cantidad} ${m.extra_nombre}`)).join(', ')}
                 </span>
               )}
-              <span className="ml-auto text-2xl font-semibold">{formatearPesos(l.subtotal)}</span>
+              <span className="ml-auto text-xl font-semibold tabular-nums">{formatearPesos(l.subtotal)}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-lg text-tinta">Tocá una línea para cambiar cantidad, ingredientes o extras.</p>
+        <div className="flex flex-col gap-3 rounded-xl border border-borde bg-white p-5 shadow-sm">
+          <p className="text-lg text-suave">Tocá una línea para cambiar cantidad, ingredientes o extras.</p>
           {edicion.lineas.map((l) => (
             <button key={l.key} type="button" onClick={() => setLineaAbierta(l.key)}
-              className="flex min-h-[56px] items-center gap-2 rounded-xl bg-panel px-3 text-left text-xl">
+              className="flex min-h-[56px] items-center gap-2 rounded-lg border border-borde px-4 text-left text-lg transition-colors hover:border-marca/50 hover:bg-marca-suave">
               <span className="font-semibold">{l.cantidad} × {l.producto.nombre}</span>
-              <span className="ml-auto text-2xl font-semibold">{formatearPesos(subtotalLinea(l))}</span>
+              <span className="ml-auto text-xl font-semibold tabular-nums">{formatearPesos(subtotalLinea(l))}</span>
             </button>
           ))}
           <div className="flex flex-wrap gap-3">
@@ -132,7 +132,7 @@ export function DetalleVenta() {
               <Boton variante="secundario" onClick={() => setEdicion({ ...edicion, descuento: null })}>Quitar descuento</Boton>
             )}
           </div>
-          <label className="flex flex-col gap-1 font-semibold text-tinta">
+          <label className="flex flex-col gap-1.5 font-medium text-tinta">
             Medio de pago
             <select value={medioPagoId} onChange={(e) => setMedioPagoId(e.target.value)} className="min-h-[48px] rounded-lg border border-borde bg-white px-3 shadow-sm text-xl">
               {(catalogo.data?.mediosPago ?? []).map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
@@ -144,20 +144,20 @@ export function DetalleVenta() {
       <div className="flex flex-col items-end gap-1 text-xl">
         {edicion && edicion.descuento && <span>Descuento: -{formatearPesos(calcularTotales(edicion).descuento)}</span>}
         {v.descuento_monto > 0 && !edicion && <span>Descuento {v.descuento_tipo === 'cupon' ? '(cupón)' : `(excepcional: ${v.descuento_motivo})`}: -{formatearPesos(v.descuento_monto)}</span>}
-        <span className="text-5xl font-semibold text-marca">{formatearPesos(edicion ? totalNuevo : v.total)}</span>
+        <span className="text-5xl font-semibold tracking-tight tabular-nums text-tinta">{formatearPesos(edicion ? totalNuevo : v.total)}</span>
         {edicion && totalNuevo !== v.total && (
-          <span role="status" className="rounded-lg bg-miga px-3 py-1 font-semibold">
+          <span role="status" className="rounded-md border border-miga/60 bg-miga-suave px-3 py-1 text-base font-medium text-amber-950">
             Se recalcula con los precios actuales (antes {formatearPesos(v.total)})
           </span>
         )}
       </div>
 
-      {(errorEdicion || (error && !anulando)) && <p role="alert" className="text-xl font-semibold text-peligro">{errorEdicion ?? error}</p>}
+      {(errorEdicion || (error && !anulando)) && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{errorEdicion ?? error}</p>}
 
       {editable && !edicion && (
         <div className="flex flex-wrap gap-3">
           <Boton tamano="grande" onClick={() => void empezarEdicion()} disabled={!catalogo.data}>Editar</Boton>
-          <Boton tamano="grande" variante="peligro" onClick={() => { setMotivo(''); setAnulando(true) }}>Anular</Boton>
+          <Boton tamano="grande" variante="peligroSuave" onClick={() => { setMotivo(''); setAnulando(true) }}>Anular</Boton>
         </div>
       )}
       {edicion && (
@@ -193,20 +193,20 @@ export function DetalleVenta() {
           if (!motivo.trim()) return
           void enviar(() => anularVenta(v.id, motivo.trim()), () => { setAnulando(false); refrescar() })
         }}>
-          <label className="flex flex-col gap-1 font-semibold text-tinta">
+          <label className="flex flex-col gap-1.5 font-medium text-tinta">
             Motivo (obligatorio)
             <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} className="rounded-lg border border-borde bg-white p-3 shadow-sm text-xl" />
           </label>
-          {error && <p role="alert" className="text-lg font-semibold text-peligro">{error}</p>}
+          {error && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">{error}</p>}
           <Boton type="submit" tamano="grande" variante="peligro" disabled={enviando || !motivo.trim()}>Confirmar anulación</Boton>
         </form>
       </Dialogo>
 
       {esEncargado && (auditoria.data?.length ?? 0) > 0 && (
-        <section aria-label="Auditoría" className="flex flex-col gap-2 rounded-xl bg-panel p-4">
+        <section aria-label="Auditoría" className="flex flex-col gap-2 rounded-xl border border-borde bg-white p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-tinta">Historial de cambios</h2>
           {auditoria.data!.map((a) => (
-            <p key={a.id} className="text-lg">
+            <p key={a.id} className="border-l-2 border-borde pl-3 text-lg text-suave">
               {fechaHora(a.creadoEn)} — {a.accion === 'anular' ? 'Anulada' : 'Editada'}
               {a.accion === 'editar' && typeof a.antes === 'object' && a.antes && 'total' in a.antes
                 ? ` (total antes ${formatearPesos(Number((a.antes as { total: unknown }).total))})` : ''}

@@ -54,7 +54,7 @@ function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCam
   }
 
   return (
-    <div className="flex max-h-[65vh] flex-col gap-5 overflow-y-auto">
+    <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
         <span className="text-xl font-semibold">Cantidad</span>
         <div className="flex items-center gap-4">

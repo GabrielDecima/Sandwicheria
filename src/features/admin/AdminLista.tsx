@@ -50,14 +50,15 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
         <h1 className="text-3xl font-semibold tracking-tight text-tinta">{titulo}</h1>
         <Boton variante="exito" tamano="grande" onClick={() => setEdicion({ ...nuevo })}>+ Nuevo</Boton>
       </div>
-      {lista.isLoading && <p className="text-xl">Cargando…</p>}
-      {lista.isError && <p role="alert" className="text-xl font-semibold text-peligro">No pudimos cargar la lista. Probá de nuevo.</p>}
-      {error && !edicion && <p role="alert" className="text-xl font-semibold text-peligro">{error}</p>}
-      <ul className="flex flex-col gap-2">
+      {lista.isLoading && <p className="text-lg text-suave">Cargando…</p>}
+      {lista.isError && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">No pudimos cargar la lista. Probá de nuevo.</p>}
+      {error && !edicion && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">{error}</p>}
+      <ul className="flex flex-col divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-white shadow-sm empty:hidden">
         {(lista.data ?? []).map((f) => (
-          <li key={String(f.id)} className={`flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm ${f.activo ? '' : 'opacity-60'}`}>
-            <div className="flex-1 text-xl">{resumen(f)}</div>
-            <Boton variante={f.activo ? 'exito' : 'secundario'} onClick={() => alternarActivo(f)} aria-pressed={Boolean(f.activo)}>
+          <li key={String(f.id)} className={`flex items-center gap-3 px-4 py-3  ${f.activo ? '' : 'opacity-60'}`}>
+            <div className="flex-1 text-lg">{resumen(f)}</div>
+            <Boton variante="secundario" onClick={() => alternarActivo(f)} aria-pressed={Boolean(f.activo)} className="min-w-[8.5rem]">
+              <span aria-hidden="true" className={`size-2.5 rounded-full ${f.activo ? 'bg-exito' : 'bg-borde'}`} />
               {f.activo ? 'Activo' : 'Inactivo'}
             </Boton>
             <Boton variante="secundario" onClick={() => setEdicion({ ...f })}>Editar</Boton>
@@ -70,7 +71,7 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
             {campos.map((c) => (
               <CampoFila key={c.clave} campo={c} valor={edicion[c.clave]} alCambiar={(v) => setEdicion({ ...edicion, [c.clave]: v })} />
             ))}
-            {(errorValidacion ?? error) && <p role="alert" className="text-lg font-semibold text-peligro">{errorValidacion ?? error}</p>}
+            {(errorValidacion ?? error) && <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-lg font-medium text-peligro">{errorValidacion ?? error}</p>}
             <Boton type="submit" variante="exito" tamano="grande" disabled={enviando || errorValidacion !== null}>
               {enviando ? 'Guardando…' : 'Guardar'}
             </Boton>
@@ -83,15 +84,15 @@ export function AdminLista({ titulo, tabla, campos, nuevo, resumen, normalizar =
 
 function CampoFila({ campo, valor, alCambiar }: { campo: Campo; valor: unknown; alCambiar: (v: unknown) => void }) {
   const id = useId()
-  const etiqueta = <label htmlFor={id} className="font-semibold text-tinta">{campo.etiqueta}</label>
-  const clases = 'min-h-[48px] w-full rounded-lg border border-borde bg-white px-3 shadow-sm text-xl focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none'
+  const etiqueta = <label htmlFor={id} className="font-medium text-tinta">{campo.etiqueta}</label>
+  const clases = 'min-h-[48px] w-full rounded-lg border border-borde bg-white px-3 text-lg shadow-sm focus:border-marca focus:ring-3 focus:ring-marca/20 focus:outline-none'
   switch (campo.tipo) {
     case 'numero':
       return <CampoNumero etiqueta={campo.etiqueta} sufijo={campo.sufijo} valor={valor == null || valor === '' ? null : Number(valor)} alCambiar={alCambiar} />
     case 'check':
       return (
-        <label className="flex min-h-[48px] items-center gap-3 text-xl font-semibold text-tinta">
-          <input type="checkbox" className="h-7 w-7" checked={Boolean(valor)} onChange={(e) => alCambiar(e.target.checked)} />
+        <label className="flex min-h-[48px] items-center gap-3 text-lg font-medium text-tinta">
+          <input type="checkbox" className="size-7 accent-marca" checked={Boolean(valor)} onChange={(e) => alCambiar(e.target.checked)} />
           {campo.etiqueta}
         </label>
       )

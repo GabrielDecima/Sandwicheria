@@ -22,7 +22,7 @@ export function InsumosAdmin() {
       resumen={(f) => (
         <span>
           <span className="font-semibold">{String(f.nombre)}</span>
-          <span className="ml-3 text-lg text-tinta">
+          <span className="ml-3 text-base text-suave">
             mínimo {formatearCantidad(Number(f.stock_minimo ?? 0), f.unidad as 'g' | 'ml' | 'unidad')}
           </span>
         </span>

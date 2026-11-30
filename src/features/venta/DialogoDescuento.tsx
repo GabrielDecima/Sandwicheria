@@ -91,7 +91,7 @@ function Cupon({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
         if (codigo.trim() && !validando) void aplicar()
       }}
     >
-      <label htmlFor={id} className="font-semibold text-tinta">
+      <label htmlFor={id} className="font-medium text-tinta">
         Código del cupón
       </label>
       <input
@@ -146,7 +146,7 @@ function Excepcional({ alAplicar }: { alAplicar: Props['alAplicar'] }) {
           {modo === 'porcentaje' ? 'El porcentaje tiene que ser mayor a 0 y hasta 100.' : 'El monto tiene que ser mayor a 0.'}
         </p>
       )}
-      <label htmlFor={idMotivo} className="font-semibold text-tinta">
+      <label htmlFor={idMotivo} className="font-medium text-tinta">
         Motivo
       </label>
       <input

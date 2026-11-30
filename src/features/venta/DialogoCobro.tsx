@@ -76,7 +76,7 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
   }
 
   return (
-    <div className="flex max-h-[80vh] flex-col gap-4 overflow-y-auto">
+    <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-2 rounded-lg border border-borde bg-panel px-4 py-3">
         <span className="text-xl font-semibold text-suave">Total</span>
         <span data-testid="total-cobro" className="text-5xl font-semibold tabular-nums text-tinta">
@@ -132,13 +132,13 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor={idNombre} className="font-semibold text-tinta">
+          <label htmlFor={idNombre} className="font-medium text-tinta">
             Nombre (opcional)
           </label>
           <input id={idNombre} value={nombre} autoComplete="off" onChange={(e) => setNombre(e.target.value)} className={claseInput} />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor={idTelefono} className="font-semibold text-tinta">
+          <label htmlFor={idTelefono} className="font-medium text-tinta">
             Teléfono (opcional)
           </label>
           <input
@@ -165,7 +165,7 @@ function Contenido({ total, mediosPago, enviando, error, alConfirmar, alIrAAbrir
         </div>
       )}
 
-      <div className="sticky bottom-0 flex flex-col gap-1 bg-white pt-2">
+      <div className="sticky -bottom-5 -mb-5 flex flex-col gap-1 border-t border-borde bg-white pt-3 pb-5">
         <Boton tamano="grande" variante="exito" disabled={!puedeConfirmar} onClick={confirmar} className="text-2xl">
           {enviando ? 'Registrando…' : 'Confirmar venta'}
         </Boton>

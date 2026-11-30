@@ -8,9 +8,11 @@ type Props = {
   children: ReactNode
   /** Mientras es true no se puede cerrar (ni con el botón ni con Esc): p. ej. con una venta en curso. */
   bloqueado?: boolean
+  /** 'ancho' para formularios con filas (editor de producto). */
+  ancho?: 'normal' | 'ancho'
 }
 
-export function Dialogo({ abierto, alCerrar, titulo, children, bloqueado = false }: Props) {
+export function Dialogo({ abierto, alCerrar, titulo, children, bloqueado = false, ancho = 'normal' }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const tituloId = useId()
 
@@ -32,9 +34,9 @@ export function Dialogo({ abierto, alCerrar, titulo, children, bloqueado = false
       onClose={() => {
         if (abierto) alCerrar()
       }}
-      className="m-auto w-[min(34rem,94vw)] rounded-xl border border-borde bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/60"
+      className={`m-auto max-h-[calc(100dvh-1.5rem)] ${ancho === 'ancho' ? 'w-[min(48rem,94vw)]' : 'w-[min(34rem,94vw)]'} flex-col overflow-hidden rounded-xl border border-borde bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/60 open:flex`}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-borde px-6 py-4">
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-borde px-6 py-4">
         <h2 id={tituloId} className="text-xl font-semibold">{titulo}</h2>
         <button
           type="button"
@@ -46,7 +48,7 @@ export function Dialogo({ abierto, alCerrar, titulo, children, bloqueado = false
           <X className="size-6" strokeWidth={2.25} />
         </button>
       </div>
-      <div className="px-6 py-5">{abierto && children}</div>
+      <div className="min-h-0 overflow-y-auto px-6 py-5">{abierto && children}</div>
     </dialog>
   )
 }

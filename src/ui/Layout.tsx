@@ -34,14 +34,14 @@ export function Layout() {
       style={{ '--alto-nav': dosFilas ? '152px' : '80px' } as React.CSSProperties}
     >
       <header className="sticky top-0 z-10 flex items-center gap-4 border-b border-white/10 bg-tinta px-4 text-white lg:h-[72px]">
-        <div className="flex items-center gap-3 py-2">
+        <div className="flex shrink-0 items-center gap-3 py-2">
           <img src="/logo-gregorio.png" alt="Gregorio — Club de Migas" className="size-11 rounded-full ring-1 ring-white/20" />
-          <div className="hidden leading-tight sm:block">
+          <div className="hidden leading-tight 2xl:block">
             <p className="text-base font-semibold">Gregorio</p>
             <p className="text-sm text-white/60">Caja y stock</p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-base font-medium">
+        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-base font-medium whitespace-nowrap">
           <span aria-hidden="true" className={`size-2.5 rounded-full ${estadoCaja.punto}`} />
           {estadoCaja.texto}
         </span>
@@ -54,25 +54,25 @@ export function Layout() {
               key={a}
               to={a}
               className={({ isActive }) =>
-                `relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-lg px-3 text-base font-medium transition-colors lg:h-full lg:min-h-0 lg:flex-row lg:gap-2 lg:rounded-none lg:px-4 ${
+                `relative flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-lg px-3 text-base font-medium transition-colors lg:h-full lg:min-h-0 lg:flex-row lg:gap-2 lg:rounded-none lg:px-3 xl:px-4 ${
                   isActive ? 'bg-white/10 text-white lg:bg-transparent' : 'text-white/65 hover:bg-white/5 hover:text-white'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icono aria-hidden="true" className="size-6 lg:size-5" strokeWidth={2} />
+                  <Icono aria-hidden="true" className={`size-6 lg:size-5 ${isActive ? 'text-miga lg:text-white' : ''}`} strokeWidth={2} />
                   {texto}
                   {isActive && (
-                    <span aria-hidden="true" className="absolute inset-x-3 top-0 h-1 rounded-b bg-miga lg:inset-x-2 lg:top-auto lg:bottom-0 lg:rounded-t lg:rounded-b-none" />
+                    <span aria-hidden="true" className="absolute inset-x-2 bottom-0 hidden h-1 rounded-t bg-miga lg:block" />
                   )}
                 </>
               )}
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 py-2">
-          <span className="hidden text-base font-medium text-white/80 sm:inline">{perfil?.nombre}</span>
+        <div className="ml-auto flex shrink-0 items-center gap-3 py-2">
+          <span className="hidden text-base font-medium whitespace-nowrap text-white/80 2xl:inline">{perfil?.nombre}</span>
           <button
             type="button"
             onClick={() => void cerrarSesion()}
