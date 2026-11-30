@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
+import { useSesion } from '../../auth/AuthProvider'
 import { gestionarUsuario, listarUsuarios, type Usuario } from '../../api/admin'
 import { Boton } from '../../ui/Boton'
 import { Dialogo } from '../../ui/Dialogo'
@@ -21,6 +22,8 @@ function Campo({ etiqueta, valor, alCambiar, tipo = 'text' }: { etiqueta: string
 
 export function UsuariosAdmin() {
   const qc = useQueryClient()
+  const { perfil } = useSesion()
+  const [aDesactivar, setADesactivar] = useState<Usuario | null>(null)
   const lista = useQuery({ queryKey: USUARIOS_KEY, queryFn: listarUsuarios })
   const [modo, setModo] = useState<Modo | null>(null)
   const [form, setForm] = useState({ usuario: '', nombre: '', rol: 'cajero' as 'cajero' | 'encargado', password: '' })
@@ -49,7 +52,7 @@ export function UsuariosAdmin() {
         <h1 className="text-3xl font-extrabold text-marca-oscuro">Usuarios</h1>
         <Boton variante="exito" tamano="grande" onClick={() => abrir({ tipo: 'crear' })}>+ Nuevo usuario</Boton>
       </div>
-      {error && !modo && <p role="alert" className="text-xl font-bold text-peligro">{error}</p>}
+      {error && !modo && !aDesactivar && <p role="alert" className="text-xl font-bold text-peligro">{error}</p>}
       <ul className="flex flex-col gap-2">
         {(lista.data ?? []).map((u) => (
           <li key={u.id} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow ${u.activo ? '' : 'opacity-60'}`}>
@@ -61,17 +64,40 @@ export function UsuariosAdmin() {
               </span>
             </div>
             <Boton variante="secundario" onClick={() => abrir({ tipo: 'password', usuario: u })}>Cambiar contraseña</Boton>
-            <Boton
-              variante={u.activo ? 'exito' : 'secundario'}
-              aria-pressed={u.activo}
-              disabled={enviando}
-              onClick={() => void enviar(() => gestionarUsuario({ accion: u.activo ? 'desactivar' : 'activar', usuario_id: u.id }), refrescar)}
-            >
-              {u.activo ? 'Activo' : 'Inactivo'}
-            </Boton>
+            {u.id === perfil?.id ? (
+              <span className="rounded-lg bg-panel px-3 py-2 text-lg font-bold">Sos vos</span>
+            ) : (
+              <Boton
+                variante={u.activo ? 'exito' : 'secundario'}
+                aria-pressed={u.activo}
+                disabled={enviando}
+                onClick={() => (u.activo ? setADesactivar(u) : void enviar(() => gestionarUsuario({ accion: 'activar', usuario_id: u.id }), refrescar))}
+              >
+                {u.activo ? 'Activo' : 'Inactivo'}
+              </Boton>
+            )}
           </li>
         ))}
       </ul>
+      <Dialogo abierto={aDesactivar !== null} alCerrar={() => setADesactivar(null)} titulo="Desactivar usuario" bloqueado={enviando}>
+        {aDesactivar && (
+          <div className="flex flex-col gap-4">
+            <p className="text-xl">
+              <strong>{aDesactivar.usuario}</strong> no va a poder ingresar hasta que lo vuelvas a activar. ¿Desactivarlo?
+            </p>
+            {error && <p role="alert" className="text-lg font-bold text-peligro">{error}</p>}
+            <div className="flex flex-wrap gap-3">
+              <Boton
+                variante="peligro" tamano="grande" disabled={enviando}
+                onClick={() => void enviar(() => gestionarUsuario({ accion: 'desactivar', usuario_id: aDesactivar.id }), () => { refrescar(); setADesactivar(null) })}
+              >
+                {enviando ? 'Desactivando…' : 'Sí, desactivar'}
+              </Boton>
+              <Boton variante="secundario" tamano="grande" disabled={enviando} onClick={() => setADesactivar(null)}>Cancelar</Boton>
+            </div>
+          </div>
+        )}
+      </Dialogo>
       <Dialogo
         abierto={modo !== null}
         alCerrar={() => setModo(null)}

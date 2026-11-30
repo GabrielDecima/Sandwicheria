@@ -21,6 +21,9 @@ const TEXTOS: Record<string, string> = {
   USUARIO_INVALIDO: 'El usuario no es válido. Usá solo letras y números, sin espacios.',
   PASSWORD_CORTA: 'La contraseña es muy corta. Usá una más larga.',
   USUARIO_EXISTE: 'Ese usuario ya existe. Elegí otro nombre.',
+  ULTIMO_ENCARGADO: 'No se puede desactivar al último encargado activo. Primero creá o activá a otro.',
+  NO_DESACTIVAR_PROPIO: 'No podés desactivar tu propio usuario.',
+  ERROR_USUARIO: 'No pudimos guardar el usuario. Revisá los datos y probá de nuevo.',
   NOMBRE_REQUERIDO: 'Escribí un nombre para continuar.',
   PRODUCTO_NO_ENCONTRADO: 'No encontramos el producto. Actualizá la lista y probá de nuevo.',
   // Errores de Postgres al guardar en admin (se buscan como texto dentro del mensaje).

@@ -83,4 +83,11 @@ describe.skipIf(!hayEntorno)('función usuarios', () => {
     expect(a.data).toEqual({ ok: true })
     await expect(loginComo(nombre, 'nueva123')).resolves.toBeTruthy()
   })
+
+  test('no se puede desactivar el propio usuario', async () => {
+    const enc = await loginComo('encargado', 'encargado123')
+    const { data: yo } = await enc.from('perfiles').select('id').eq('usuario', 'encargado').single()
+    const r = await enc.functions.invoke('usuarios', { body: { accion: 'desactivar', usuario_id: yo!.id } })
+    expect(await estado(r)).toEqual({ status: 400, body: { error: 'NO_DESACTIVAR_PROPIO' } })
+  })
 })

@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return fallo('USUARIO_INVALIDO')
 
   const url = Deno.env.get('SUPABASE_URL')!
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
@@ -31,12 +31,14 @@ Deno.serve(async (req) => {
   // Autorización: encargado activo, o arranque (perfiles vacía y se crea un encargado).
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   let autorizado = false
+  let quienId: string | null = null
   if (jwt) {
     const { data } = await admin.auth.getUser(jwt)
     if (data.user) {
       const { data: perfil } = await admin
         .from('perfiles').select('rol, activo').eq('id', data.user.id).maybeSingle()
       autorizado = perfil?.rol === 'encargado' && perfil.activo === true
+      if (autorizado) quienId = data.user.id
     }
   }
   if (!autorizado && body.accion === 'crear' && body.rol === 'encargado') {
@@ -62,13 +64,17 @@ Deno.serve(async (req) => {
       const { data, error } = await admin.auth.admin.createUser({
         email: `${usuario}@caja.local`, password, email_confirm: true,
       })
-      if (error || !data.user) return fallo('USUARIO_EXISTE')
+      if (error || !data.user) {
+        if (error?.code === 'weak_password') return fallo('PASSWORD_CORTA')
+        if (error?.code === 'email_exists' || error?.code === 'user_already_exists') return fallo('USUARIO_EXISTE')
+        return fallo('ERROR_USUARIO')
+      }
 
       const { error: errPerfil } = await admin.from('perfiles')
         .insert({ id: data.user.id, usuario, nombre, rol: body.rol })
       if (errPerfil) {
         await admin.auth.admin.deleteUser(data.user.id)
-        return fallo('USUARIO_EXISTE')
+        return fallo(errPerfil.code === '23505' ? 'USUARIO_EXISTE' : 'ERROR_USUARIO')
       }
       return responder({ id: data.user.id })
     }
@@ -83,8 +89,16 @@ Deno.serve(async (req) => {
     case 'desactivar': {
       const activo = body.accion === 'activar'
       const id = String(body.usuario_id)
-      const { data: perfil } = await admin.from('perfiles').select('id').eq('id', id).maybeSingle()
+      const { data: perfil } = await admin.from('perfiles').select('id, rol, activo').eq('id', id).maybeSingle()
       if (!perfil) return fallo('USUARIO_INVALIDO')
+      if (!activo) {
+        if (id === quienId) return fallo('NO_DESACTIVAR_PROPIO')
+        if (perfil.rol === 'encargado' && perfil.activo) {
+          const { count } = await admin.from('perfiles').select('id', { count: 'exact', head: true })
+            .eq('rol', 'encargado').eq('activo', true).neq('id', id)
+          if (!count) return fallo('ULTIMO_ENCARGADO')
+        }
+      }
       const { error: errAuth } = await admin.auth.admin.updateUserById(id, {
         ban_duration: activo ? 'none' : BAN_PERMANENTE,
       })
