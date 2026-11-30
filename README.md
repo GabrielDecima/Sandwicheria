@@ -52,21 +52,26 @@ Las pruebas de integración de `tests/integracion` necesitan `SUPABASE_URL` y `S
    ```bash
    npx supabase link --project-ref <ref>
    npx supabase db push               # NO correr seed.sql en producción
-   npx supabase functions deploy usuarios
+   npx supabase functions deploy usuarios --no-verify-jwt
    ```
-3. En Supabase → Authentication → Providers → Email: desactivar "Confirm email".
-4. Publicar el frontend en Vercel o Netlify: build `npm run build`, carpeta `dist`, variables `VITE_SUPABASE_URL` y
-   `VITE_SUPABASE_ANON_KEY` (la clave **anon/publishable**, nunca la `service_role`). Configurar el fallback de rutas a
-   `index.html` (SPA).
+   La función valida la sesión por su cuenta (y permite el arranque sin sesión), por eso se despliega con
+   `--no-verify-jwt` (también queda declarado en `supabase/config.jsonc`).
+3. En Supabase → Authentication → Sign In / Providers: desactivar **"Allow new users to sign up"**. Los usuarios los
+   crea solo el encargado desde la función `usuarios` (la creación por administración sigue funcionando con los
+   registros cerrados). "Confirm email" puede quedar como está: la función crea los usuarios ya confirmados.
+4. **Crear el primer encargado enseguida** después de desplegar la función (ver abajo): mientras la tabla `perfiles`
+   está vacía, cualquiera que conozca la URL podría reclamar ese primer lugar.
+5. Publicar el frontend en Vercel o Netlify: build `npm run build`, carpeta `dist`, variables `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_ANON_KEY` (la clave **anon/publishable**, nunca la `service_role`; sin ellas el build de producción
+   no arranca). El fallback de rutas a `index.html` (SPA) ya está en `vercel.json` y `public/_redirects` (Netlify).
 
 ### Primer encargado
 
-Con la base vacía, la función `usuarios` permite crear un único primer encargado sin sesión:
+Con la base vacía, la función `usuarios` permite crear un único primer encargado sin sesión. Usar la clave
+anon/publishable como `apikey` y como `Authorization`:
 
 ```bash
-curl -X POST "https://<ref>.supabase.co/functions/v1/usuarios" \
-  -H "Authorization: Bearer <ANON_KEY>" -H "Content-Type: application/json" \
-  -d '{"accion":"crear","usuario":"dueno","nombre":"Dueño","rol":"encargado","password":"<contraseña>"}'
+curl -X POST "https://<ref>.supabase.co/functions/v1/usuarios"   -H "apikey: <ANON_KEY>" -H "Authorization: Bearer <ANON_KEY>" -H "Content-Type: application/json"   -d '{"accion":"crear","usuario":"dueno","nombre":"Dueño","rol":"encargado","password":"<contraseña>"}'
 ```
 
 Después, el resto de los usuarios se crean desde **Admin → Usuarios**.
