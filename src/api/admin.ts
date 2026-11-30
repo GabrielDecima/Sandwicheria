@@ -80,3 +80,30 @@ export function useRefrescarAdmin() {
     void qc.invalidateQueries({ queryKey: CATALOGO_KEY })
   }
 }
+
+// ---- Usuarios (Edge Function `usuarios`) ----
+
+export type Usuario = { id: string; usuario: string; nombre: string; rol: 'cajero' | 'encargado'; activo: boolean }
+
+export async function listarUsuarios(): Promise<Usuario[]> {
+  const { data, error } = await supabase.from('perfiles').select('id,usuario,nombre,rol,activo').order('usuario')
+  if (error) throw error
+  return (data ?? []) as Usuario[]
+}
+
+export type AccionUsuario =
+  | { accion: 'crear'; usuario: string; nombre: string; rol: 'cajero' | 'encargado'; password: string }
+  | { accion: 'cambiar_password'; usuario_id: string; password: string }
+  | { accion: 'activar' | 'desactivar'; usuario_id: string }
+
+/** Llama a la Edge Function; si responde `{error:'CODIGO'}` lanza Error('CODIGO') para que lo traduzca mensajeError. */
+export async function gestionarUsuario(body: AccionUsuario): Promise<void> {
+  const { error } = await supabase.functions.invoke('usuarios', { body })
+  if (!error) return
+  const ctx = (error as { context?: unknown }).context
+  if (ctx instanceof Response) {
+    const cuerpo = (await ctx.clone().json().catch(() => null)) as { error?: string } | null
+    if (cuerpo?.error) throw new Error(cuerpo.error)
+  }
+  throw error
+}

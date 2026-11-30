@@ -12,6 +12,10 @@ import { ExtrasAdmin } from './features/admin/ExtrasAdmin'
 import { InsumosAdmin } from './features/admin/InsumosAdmin'
 import { MediosPagoAdmin } from './features/admin/MediosPagoAdmin'
 import { ProductosAdmin } from './features/admin/ProductosAdmin'
+import { UsuariosAdmin } from './features/admin/UsuariosAdmin'
+import { ClientesPage } from './features/reportes/ClientesPage'
+import { DetalleVenta } from './features/ventas/DetalleVenta'
+import { ListadoVentas } from './features/ventas/ListadoVentas'
 import { Layout } from './ui/Layout'
 import { Pendiente } from './ui/Pendiente'
 
@@ -33,8 +37,8 @@ export default function App() {
             <Route path="/caja" element={<CajaPage />} />
             <Route path="/caja/cierre" element={<CierreCaja />} />
             <Route path="/stock" element={<StockPage />} />
-            <Route path="/ventas" element={<Pendiente titulo="Ventas" />} />
-            <Route path="/ventas/:id" element={<Pendiente titulo="Detalle de venta" />} />
+            <Route path="/ventas" element={<ListadoVentas />} />
+            <Route path="/ventas/:id" element={<DetalleVenta />} />
             <Route
               element={
                 <RequiereRol rol="encargado">
@@ -50,10 +54,10 @@ export default function App() {
                 <Route path="/admin/extras" element={<ExtrasAdmin />} />
                 <Route path="/admin/cupones" element={<CuponesAdmin />} />
                 <Route path="/admin/medios-pago" element={<MediosPagoAdmin />} />
-                <Route path="/admin/usuarios" element={<Pendiente titulo="Admin: usuarios" />} />
+                <Route path="/admin/usuarios" element={<UsuariosAdmin />} />
               </Route>
               <Route path="/reportes" element={<Pendiente titulo="Reportes" />} />
-              <Route path="/clientes" element={<Pendiente titulo="Clientes" />} />
+              <Route path="/clientes" element={<ClientesPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/caja" replace />} />
