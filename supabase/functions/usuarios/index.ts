@@ -17,7 +17,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return fallo('USUARIO_INVALIDO')
 
   const url = Deno.env.get('SUPABASE_URL')!
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY')!, {
+  // CLAVE_SECRETA: clave secreta nueva (sb_secret_…) cargada con `supabase secrets set`; las legacy quedan de respaldo.
+  const clave = Deno.env.get('CLAVE_SECRETA') ?? Deno.env.get('SUPABASE_SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  const admin = createClient(url, clave, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 
