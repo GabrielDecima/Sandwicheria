@@ -14,13 +14,12 @@ import { MediosPagoAdmin } from './features/admin/MediosPagoAdmin'
 import { ProductosAdmin } from './features/admin/ProductosAdmin'
 import { UsuariosAdmin } from './features/admin/UsuariosAdmin'
 import { ClientesPage } from './features/reportes/ClientesPage'
+import { ReportesPage } from './features/reportes/ReportesPage'
 import { DetalleVenta } from './features/ventas/DetalleVenta'
 import { ListadoVentas } from './features/ventas/ListadoVentas'
 import { Layout } from './ui/Layout'
-import { Pendiente } from './ui/Pendiente'
 
 
-// Cada ruta usa <Pendiente>; las tareas siguientes reemplazan el element por la pantalla real.
 export default function App() {
   return (
     <BrowserRouter>
@@ -56,7 +55,7 @@ export default function App() {
                 <Route path="/admin/medios-pago" element={<MediosPagoAdmin />} />
                 <Route path="/admin/usuarios" element={<UsuariosAdmin />} />
               </Route>
-              <Route path="/reportes" element={<Pendiente titulo="Reportes" />} />
+              <Route path="/reportes" element={<ReportesPage />} />
               <Route path="/clientes" element={<ClientesPage />} />
             </Route>
           </Route>
