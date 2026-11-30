@@ -29,7 +29,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col bg-panel pb-24 lg:pb-0">
       <header className="flex flex-wrap items-center gap-4 bg-tinta px-4 py-2 text-white">
         <img src="/logo-gregorio.png" alt="Gregorio — Club de Migas" className="h-12 w-auto" />
-        <span className={`rounded-full px-3 py-1 text-base font-bold ${estadoCaja.color}`}>{estadoCaja.texto}</span>
+        <span className={`rounded-full px-3 py-1 text-xl font-extrabold ${estadoCaja.color}`}>{estadoCaja.texto}</span>
         <nav
           aria-label="Principal"
           className="fixed inset-x-0 bottom-0 z-10 flex gap-2 overflow-x-auto bg-tinta p-2 lg:static lg:ml-4 lg:flex-1 lg:overflow-visible lg:p-0"

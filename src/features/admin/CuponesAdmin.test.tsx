@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { CuponesAdmin, normalizarCupon, validarCupon } from './CuponesAdmin'
+import { CuponesAdmin, estadoDeCupon, normalizarCupon, validarCupon } from './CuponesAdmin'
 
 vi.mock('../../api/admin', async (orig) => ({
   ...(await orig<typeof import('../../api/admin')>()),
@@ -27,4 +27,11 @@ test('cupón "redes10" se guarda como "REDES10"; porcentaje 150 no deja guardar'
   await u.type(screen.getByLabelText('Valor'), '10')
   await u.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(guardar).toHaveBeenCalledWith('cupones', expect.objectContaining({ codigo: 'REDES10', tipo: 'porcentaje', valor: 10 }))
+})
+
+test('el estado del cupón: Inactivo tiene prioridad sobre Vencido y Activo', () => {
+  expect(estadoDeCupon({ activo: false, vence_el: '2000-01-01' }).texto).toBe('Inactivo')
+  expect(estadoDeCupon({ activo: false, vence_el: null }).texto).toBe('Inactivo')
+  expect(estadoDeCupon({ activo: true, vence_el: '2000-01-01' }).texto).toBe('Vencido')
+  expect(estadoDeCupon({ activo: true, vence_el: null }).texto).toBe('Activo')
 })

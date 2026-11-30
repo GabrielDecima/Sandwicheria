@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EditorProducto, productoVacio } from './EditorProducto'
+import { EditorProducto, productoVacio, validarProducto } from './EditorProducto'
 import type { ProductoEdicion } from '../../api/admin'
 
 const insumos = [
@@ -70,4 +70,24 @@ test('combo sin componentes no se guarda', async () => {
   await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
   expect(screen.getByRole('alert')).toHaveTextContent('Agregá al menos un producto al combo')
   expect(alGuardar).not.toHaveBeenCalled()
+})
+
+test('un combo no ofrece "Se prepara de antemano" y guarda de_antemano false', async () => {
+  const u = userEvent.setup()
+  const alGuardar = montar(vi.fn(), { ...productoVacio(), nombre: 'Combo', precio: 1000, de_antemano: true })
+  expect(screen.getByLabelText('Se prepara de antemano')).toBeInTheDocument()
+  await u.click(screen.getByRole('button', { name: 'Combo' }))
+  expect(screen.queryByLabelText('Se prepara de antemano')).toBeNull()
+  await u.click(screen.getByRole('button', { name: '+ Agregar producto' }))
+  await u.selectOptions(screen.getByLabelText('Producto del combo'), 'jyq')
+  await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
+  expect(alGuardar).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'combo', de_antemano: false }))
+})
+
+test('insumo repetido en la receta y producto repetido en el combo se rechazan', () => {
+  const base = { ...productoVacio(), nombre: 'X', precio: 1 }
+  expect(validarProducto({ ...base, receta: [{ insumo_id: 'pan', cantidad: 1, removible: false }, { insumo_id: 'pan', cantidad: 2, removible: false }] }))
+    .toMatch(/repetido en la receta/)
+  expect(validarProducto({ ...base, tipo: 'combo', componentes: [{ producto_id: 'jyq', cantidad: 1 }, { producto_id: 'jyq', cantidad: 1 }] }))
+    .toMatch(/repetido en el combo/)
 })

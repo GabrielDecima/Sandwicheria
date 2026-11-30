@@ -69,7 +69,7 @@ export function ProductosAdmin() {
             key={edicion.id ?? 'nuevo'}
             inicial={edicion}
             categorias={(categorias.data ?? []).map(opcion)}
-            insumos={(insumos.data ?? []).map((f) => ({ ...opcion(f), unidad: f.unidad as 'g' | 'ml' | 'unidad' }))}
+            insumos={(insumos.data ?? []).filter((f) => f.activo || edicion.receta.some((r) => r.insumo_id === f.id)).map((f) => ({ ...opcion(f), unidad: f.unidad as 'g' | 'ml' | 'unidad' }))}
             extras={(extras.data ?? []).filter((f) => f.activo).map(opcion)}
             productos={(productos.data ?? []).map((f) => ({ ...opcion(f), tipo: f.tipo as 'simple' | 'combo' }))}
             enviando={enviando}

@@ -25,6 +25,10 @@ export function validarProducto(p: BorradorProducto): string | null {
     return 'Elegí cada producto del combo con una cantidad entera.'
   if (p.tipo === 'simple' && p.receta.some((r) => !r.insumo_id || !(r.cantidad > 0)))
     return 'Cada ingrediente de la receta necesita insumo y una cantidad mayor a cero.'
+  if (p.tipo === 'simple' && new Set(p.receta.map((r) => r.insumo_id)).size < p.receta.length)
+    return 'Un insumo está repetido en la receta. Dejalo una sola vez.'
+  if (p.tipo === 'combo' && new Set(p.componentes.map((c) => c.producto_id)).size < p.componentes.length)
+    return 'Un producto está repetido en el combo. Dejalo una sola vez y subí la cantidad.'
   return null
 }
 
@@ -56,7 +60,7 @@ export function EditorProducto({ inicial, categorias, insumos, extras, productos
   function guardar() {
     setIntentado(true)
     if (invalido || enviando || p.precio === null) return
-    alGuardar({ ...p, precio: p.precio })
+    alGuardar({ ...p, precio: p.precio, de_antemano: p.tipo === 'combo' ? false : p.de_antemano })
   }
 
   return (
@@ -77,16 +81,18 @@ export function EditorProducto({ inicial, categorias, insumos, extras, productos
       <fieldset className="flex gap-2">
         <legend className="mb-1 font-bold text-marca-oscuro">Tipo</legend>
         {(['simple', 'combo'] as const).map((t) => (
-          <Boton key={t} variante={p.tipo === t ? 'primario' : 'secundario'} aria-pressed={p.tipo === t} onClick={() => cambiar({ tipo: t })}>
+          <Boton key={t} variante={p.tipo === t ? 'primario' : 'secundario'} aria-pressed={p.tipo === t} onClick={() => cambiar(t === 'combo' ? { tipo: t, de_antemano: false } : { tipo: t })}>
             {t === 'simple' ? 'Simple' : 'Combo'}
           </Boton>
         ))}
       </fieldset>
 
-      <label className="flex min-h-[48px] items-center gap-3 text-xl font-bold text-marca-oscuro">
-        <input type="checkbox" className="h-7 w-7" checked={p.de_antemano} onChange={(e) => cambiar({ de_antemano: e.target.checked })} />
-        Se prepara de antemano
-      </label>
+      {p.tipo === 'simple' && (
+        <label className="flex min-h-[48px] items-center gap-3 text-xl font-bold text-marca-oscuro">
+          <input type="checkbox" className="h-7 w-7" checked={p.de_antemano} onChange={(e) => cambiar({ de_antemano: e.target.checked })} />
+          Se prepara de antemano
+        </label>
+      )}
 
       {p.tipo === 'simple' ? (
         <>

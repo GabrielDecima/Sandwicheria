@@ -97,7 +97,7 @@ function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCam
                       aria-pressed={activo}
                       aria-label={`Sin ${r.nombre.toLocaleLowerCase('es')}${en}`}
                       onClick={() => alAlternarQuitar(parte.productoId, r.insumoId)}
-                      className={`min-h-[56px] rounded-xl px-4 text-lg font-extrabold transition active:scale-95 focus-visible:outline-4 focus-visible:outline-miga ${
+                      className={`min-h-[56px] rounded-xl px-4 text-xl font-extrabold transition active:scale-95 focus-visible:outline-4 focus-visible:outline-miga ${
                         activo ? 'bg-peligro text-white' : 'border-2 border-peligro bg-white text-peligro'
                       }`}
                     >

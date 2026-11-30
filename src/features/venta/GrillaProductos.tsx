@@ -58,7 +58,7 @@ export function GrillaProductos({ categorias, productos, preparados, alElegir }:
                   <span className="text-2xl font-extrabold tabular-nums text-miga">{formatearPesos(p.precio)}</span>
                   {p.deAntemano && (
                     <span
-                      className={`rounded-full px-3 py-1 text-base font-extrabold ${
+                      className={`rounded-full px-3 py-1 text-xl font-extrabold ${
                         hechos > 0 ? 'bg-miga text-tinta' : 'bg-peligro text-white'
                       }`}
                     >

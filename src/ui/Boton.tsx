@@ -12,7 +12,7 @@ const variantes: Record<Variante, string> = {
 }
 
 const tamanos: Record<Tamano, string> = {
-  normal: 'min-h-[48px] min-w-[48px] px-4 text-lg font-bold rounded-xl',
+  normal: 'min-h-[48px] min-w-[48px] px-4 text-xl font-bold rounded-xl',
   grande: 'min-h-[72px] min-w-[72px] px-5 text-[22px] font-extrabold rounded-2xl',
 }
 

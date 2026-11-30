@@ -18,6 +18,13 @@ function hoyAR(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date())
 }
 
+/** Inactivo manda sobre Vencido y Activo. */
+export function estadoDeCupon(f: { activo?: unknown; vence_el?: unknown }): { texto: string; color: string } {
+  if (f.activo === false) return { texto: 'Inactivo', color: 'bg-panel text-marca-oscuro' }
+  if (typeof f.vence_el === 'string' && f.vence_el < hoyAR()) return { texto: 'Vencido', color: 'bg-peligro text-white' }
+  return { texto: 'Activo', color: 'bg-exito text-white' }
+}
+
 export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fila) => Promise<void> }) {
   return (
     <AdminLista
@@ -37,7 +44,7 @@ export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fil
       normalizar={normalizarCupon}
       validar={validarCupon}
       resumen={(f) => {
-        const vencido = typeof f.vence_el === 'string' && f.vence_el < hoyAR()
+        const estadoCupon = estadoDeCupon(f)
         return (
           <span className="flex flex-wrap items-center gap-3">
             <span className="font-extrabold tracking-wide">{String(f.codigo)}</span>
@@ -45,9 +52,7 @@ export function CuponesAdmin({ guardar }: { guardar?: (tabla: TablaAdmin, f: Fil
               {f.tipo === 'porcentaje' ? `${Number(f.valor)}%` : formatearPesos(Number(f.valor))}
             </span>
             {f.vence_el ? <span className="text-lg">hasta {String(f.vence_el)}</span> : null}
-            <span className={`rounded-lg px-2 font-bold ${vencido ? 'bg-peligro text-white' : 'bg-exito text-white'}`}>
-              {vencido ? 'Vencido' : 'Activo'}
-            </span>
+            <span className={`rounded-lg px-2 text-xl font-bold ${estadoCupon.color}`}>{estadoCupon.texto}</span>
           </span>
         )
       }}

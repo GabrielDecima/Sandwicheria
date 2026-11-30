@@ -77,7 +77,7 @@ function TarjetaPreparado({ producto, alPreparar }: { producto: Preparado; alPre
           {producto.disponibles}
         </span>
         <span className="text-xl">disponibles</span>
-        {negativo && <span className="rounded-lg bg-peligro px-2 py-1 text-base font-bold text-white">Negativo</span>}
+        {negativo && <span className="rounded-lg bg-peligro px-2 py-1 text-xl font-extrabold text-white">Negativo</span>}
       </div>
       <Boton tamano="grande" onClick={alPreparar}>Registrar preparación</Boton>
     </Tarjeta>
@@ -109,7 +109,7 @@ function FilaInsumo({
             {formatearCantidad(insumo.stock, insumo.unidad)}
           </span>
           {estado && (
-            <span className={`rounded-lg px-2 py-1 text-base font-bold ${insumo.negativo ? 'bg-peligro text-white' : 'bg-miga text-tinta'}`}>
+            <span className={`rounded-lg px-2 py-1 text-xl font-extrabold ${insumo.negativo ? 'bg-peligro text-white' : 'bg-miga text-tinta'}`}>
               {estado}
             </span>
           )}
