@@ -11,6 +11,7 @@ const TEXTOS: Record<string, string> = {
   CUPON_VENCIDO: 'El cupón está vencido.',
   MOTIVO_REQUERIDO: 'Escribí el motivo para continuar.',
   PAGO_INSUFICIENTE: 'El pago no alcanza para cubrir el total. Revisá los montos.',
+  SIN_PREPARADOS: 'No hay preparados suficientes para este pedido. Prepará más en Stock o sacalos del pedido.',
   PRODUCTO_NO_DE_ANTEMANO: 'Este producto no se puede vender por adelantado.',
   CANTIDAD_INVALIDA: 'La cantidad no es válida. Revisá el número.',
   VENTA_ANULADA: 'Esta venta ya fue anulada.',

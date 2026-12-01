@@ -4,8 +4,8 @@ import { CATALOGO_KEY, obtenerCatalogo, useCatalogo } from '../../api/catalogo'
 import { CAJA_ACTUAL_KEY } from '../../api/caja'
 import { registrarVenta, validarCupon } from '../../api/ventas'
 import {
-  actualizarProductos, agregarProducto, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales,
-  cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, type DescuentoPedido, type Pedido,
+  actualizarProductos, agregarProducto, alcanzanPreparados, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales,
+  cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, preparadosRestantes, type DescuentoPedido, type Pedido,
 } from '../../domain/pedido'
 import { formatearPesos } from '../../lib/dinero'
 import { esError, mensajeError } from '../../lib/errores'
@@ -115,6 +115,8 @@ export function PantallaVenta() {
       const mensaje = mensajeError(e)
       setErrorCobro({ mensaje, sinCaja: esError(e, 'SIN_CAJA_ABIERTA') })
       if (esError(e, 'TOTAL_CAMBIO')) await refrescarPrecios(enviado, mensaje)
+      // Otra caja pudo vender los preparados: se traen los disponibles actuales.
+      if (esError(e, 'SIN_PREPARADOS')) void qc.invalidateQueries({ queryKey: CATALOGO_KEY })
     } finally {
       enviandoRef.current = false
       setEnviando(false)
@@ -139,6 +141,7 @@ export function PantallaVenta() {
     )
 
   const { categorias, productos, mediosPago, preparados } = catalogo.data
+  const restantes = preparadosRestantes(preparados, pedido)
 
   return (
     <div className="grid grid-cols-1 gap-4 pb-28 lg:grid-cols-3 lg:items-start lg:pb-0">
@@ -166,8 +169,8 @@ export function PantallaVenta() {
         <GrillaProductos
           categorias={categorias}
           productos={productos}
-          preparados={preparados}
-          alElegir={(p) => setPedido((actual) => agregarProducto(actual, p))}
+          preparados={restantes}
+          alElegir={(p) => setPedido((actual) => (alcanzanPreparados(p, preparadosRestantes(preparados, actual)) ? agregarProducto(actual, p) : actual))}
         />
       </div>
 
@@ -209,7 +212,17 @@ export function PantallaVenta() {
       <EditorLinea
         linea={linea}
         alCerrar={() => setLineaEditada(null)}
-        alCambiarCantidad={(n) => linea && setPedido((p) => cambiarCantidad(p, linea.key, Math.max(1, Math.trunc(n))))}
+        puedeSumar={!linea || alcanzanPreparados(linea.producto, restantes)}
+        alCambiarCantidad={(n) =>
+          linea &&
+          setPedido((p) => {
+            const actual = p.lineas.find((l) => l.key === linea.key)
+            const nueva = Math.max(1, Math.trunc(n))
+            const suma = nueva - (actual?.cantidad ?? 0)
+            if (suma > 0 && !alcanzanPreparados(linea.producto, preparadosRestantes(preparados, p), suma)) return p
+            return cambiarCantidad(p, linea.key, nueva)
+          })
+        }
         alAlternarQuitar={(prod, insumo) => linea && setPedido((p) => alternarQuitar(p, linea.key, prod, insumo))}
         alCambiarExtra={(prod, extra, n) => linea && setPedido((p) => cambiarExtra(p, linea.key, prod, extra, Math.trunc(n)))}
         alEliminar={() => {

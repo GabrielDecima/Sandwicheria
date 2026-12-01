@@ -10,6 +10,8 @@ type Props = {
   alAlternarQuitar: (productoId: string, insumoId: string) => void
   alCambiarExtra: (productoId: string, extraId: string, cantidad: number) => void
   alEliminar: () => void
+  /** false si no quedan preparados para sumar otra unidad. */
+  puedeSumar?: boolean
 }
 
 type Parte = { productoId: string; titulo: string | null; removibles: Removible[]; extras: ExtraCatalogo[] }
@@ -17,7 +19,7 @@ type Parte = { productoId: string; titulo: string | null; removibles: Removible[
 const redondo =
   'flex min-h-[56px] min-w-[56px] items-center justify-center rounded-lg border text-3xl font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca'
 
-export function EditorLinea({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCambiarExtra, alEliminar }: Props) {
+export function EditorLinea({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCambiarExtra, alEliminar, puedeSumar = true }: Props) {
   return (
     <Dialogo abierto={linea !== null} alCerrar={alCerrar} titulo={linea?.producto.nombre ?? ''}>
       {linea && (
@@ -28,13 +30,14 @@ export function EditorLinea({ linea, alCerrar, alCambiarCantidad, alAlternarQuit
           alAlternarQuitar={alAlternarQuitar}
           alCambiarExtra={alCambiarExtra}
           alEliminar={alEliminar}
+          puedeSumar={puedeSumar}
         />
       )}
     </Dialogo>
   )
 }
 
-function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCambiarExtra, alEliminar }: Props & { linea: LineaPedido }) {
+function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCambiarExtra, alEliminar, puedeSumar }: Props & { linea: LineaPedido }) {
   const p = linea.producto
   const partes: Parte[] = [
     { productoId: p.id, titulo: null, removibles: p.removibles, extras: p.extras },
@@ -73,6 +76,7 @@ function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCam
           <button
             type="button"
             aria-label="Sumar uno"
+            disabled={!puedeSumar}
             onClick={() => alCambiarCantidad(linea.cantidad + 1)}
             className={`${redondo} border-marca bg-marca text-white hover:bg-marca-oscuro`}
           >
@@ -80,6 +84,9 @@ function Contenido({ linea, alCerrar, alCambiarCantidad, alAlternarQuitar, alCam
           </button>
         </div>
       </div>
+      {!puedeSumar && (
+        <p className="-mt-3 text-right text-base font-medium text-peligro">No quedan preparados para sumar otro.</p>
+      )}
 
       {partes.map((parte) => {
         const en = parte.titulo ? ` en ${parte.titulo}` : ''

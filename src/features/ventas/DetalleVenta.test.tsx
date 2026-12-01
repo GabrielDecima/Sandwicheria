@@ -14,6 +14,7 @@ const jyq: ProductoCatalogo = {
   removibles: [], extras: [], componentes: [],
 }
 vi.mock('../../api/catalogo', () => ({
+  CATALOGO_KEY: ['catalogo'],
   useCatalogo: () => ({ data: { categorias: [], productos: [jyq], mediosPago: [{ id: 'efe', nombre: 'Efectivo', esEfectivo: true }], preparados: {} } }),
 }))
 vi.mock('../../api/ventas', () => ({

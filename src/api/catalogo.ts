@@ -82,6 +82,7 @@ export async function obtenerCatalogo(): Promise<Catalogo> {
       productoId: c.producto_id,
       nombre: porId.get(c.producto_id)?.nombre ?? '',
       cantidad: Number(c.cantidad),
+      deAntemano: porId.get(c.producto_id)?.de_antemano ?? false,
       removibles: removibles.get(c.producto_id) ?? [],
       extras: extras.get(c.producto_id) ?? [],
     }),

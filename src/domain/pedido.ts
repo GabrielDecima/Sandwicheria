@@ -7,6 +7,8 @@ export type ComponenteCatalogo = {
   productoId: string
   nombre: string
   cantidad: number
+  /** Se prepara de antemano: cada unidad del combo consume un preparado. */
+  deAntemano?: boolean
   removibles: Removible[]
   extras: ExtraCatalogo[]
 }
@@ -71,6 +73,35 @@ export function cambiarExtra(p: Pedido, key: string, productoId: string, extraId
     const nuevo: ModPedido = { productoId, tipo: 'extra', extraId, cantidad }
     return { ...l, mods: l.mods.some(es) ? l.mods.map((m) => (es(m) ? nuevo : m)) : [...resto, nuevo] }
   })
+}
+
+/** Preparados que consumen `cantidad` unidades de este producto (simple de antemano o componentes de un combo). */
+export function preparadosQueUsa(producto: ProductoCatalogo, cantidad = 1): Record<string, number> {
+  const uso: Record<string, number> = {}
+  if (producto.tipo === 'simple' && producto.deAntemano) uso[producto.id] = cantidad
+  for (const c of producto.componentes)
+    if (c.deAntemano) uso[c.productoId] = (uso[c.productoId] ?? 0) + c.cantidad * cantidad
+  return uso
+}
+
+/** Preparados que consume todo el pedido, por producto. */
+export function usoPreparados(p: Pedido): Record<string, number> {
+  const uso: Record<string, number> = {}
+  for (const l of p.lineas)
+    for (const [id, n] of Object.entries(preparadosQueUsa(l.producto, l.cantidad))) uso[id] = (uso[id] ?? 0) + n
+  return uso
+}
+
+/** Preparados que quedan libres: los disponibles menos los que ya usa el pedido. */
+export function preparadosRestantes(disponibles: Record<string, number>, p: Pedido): Record<string, number> {
+  const quedan = { ...disponibles }
+  for (const [id, n] of Object.entries(usoPreparados(p))) quedan[id] = (quedan[id] ?? 0) - n
+  return quedan
+}
+
+/** ¿Alcanzan los preparados restantes para sumar `cantidad` unidades de este producto? */
+export function alcanzanPreparados(producto: ProductoCatalogo, restantes: Record<string, number>, cantidad = 1): boolean {
+  return Object.entries(preparadosQueUsa(producto, cantidad)).every(([id, n]) => (restantes[id] ?? 0) >= n)
 }
 
 export function aplicarDescuento(p: Pedido, d: DescuentoPedido): Pedido {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Categoria } from '../../api/catalogo'
-import type { ProductoCatalogo } from '../../domain/pedido'
+import { alcanzanPreparados, type ProductoCatalogo } from '../../domain/pedido'
 import { formatearPesos } from '../../lib/dinero'
 
 const OTROS: Categoria = { id: '__otros', nombre: 'Otros' }
@@ -11,6 +11,7 @@ const COLORES = ['#2B4C95', '#0F766E', '#B45309', '#7C3AED', '#BE123C', '#0369A1
 type Props = {
   categorias: Categoria[]
   productos: ProductoCatalogo[]
+  /** Preparados que quedan libres (ya descontados los del pedido en curso). */
   preparados: Record<string, number>
   alElegir: (p: ProductoCatalogo) => void
 }
@@ -51,26 +52,30 @@ export function GrillaProductos({ categorias, productos, preparados, alElegir }:
       {activa ? (
         <div role="tabpanel" aria-label={activa.nombre} className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
           {deCategoria(activa).map((p) => {
-            const hechos = preparados[p.id] ?? 0
+            const hechos = Math.max(0, preparados[p.id] ?? 0)
+            // Lo preparado de antemano solo se vende si hay: sin preparados no se puede cargar.
+            const alcanza = alcanzanPreparados(p, preparados)
+            const conPreparados = p.deAntemano || p.componentes.some((c) => c.deAntemano)
             const color = COLORES[pestanas.indexOf(activa) % COLORES.length]
             return (
               <button
                 key={p.id}
                 type="button"
+                disabled={!alcanza}
                 onClick={() => alElegir(p)}
-                style={{ borderTopColor: color }}
-                className="flex min-h-[132px] flex-col justify-between gap-3 rounded-xl border border-t-[6px] border-borde bg-white p-4 text-left shadow-sm transition-[box-shadow,background-color] hover:shadow-md active:bg-marca-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca"
+                style={{ borderTopColor: alcanza ? color : undefined }}
+                className="flex min-h-[132px] flex-col justify-between gap-3 rounded-xl border border-t-[6px] border-borde bg-white p-4 text-left shadow-sm transition-[box-shadow,background-color] hover:shadow-md active:bg-marca-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:bg-panel disabled:shadow-none disabled:hover:shadow-none"
               >
-                <span className="text-xl font-semibold leading-snug text-tinta">{p.nombre}</span>
+                <span className={`text-xl font-semibold leading-snug ${alcanza ? 'text-tinta' : 'text-suave'}`}>{p.nombre}</span>
                 <span className="flex flex-wrap items-end justify-between gap-2">
-                  <span className="text-2xl font-semibold tracking-tight tabular-nums text-marca">{formatearPesos(p.precio)}</span>
-                  {p.deAntemano && (
+                  <span className={`text-2xl font-semibold tracking-tight tabular-nums ${alcanza ? 'text-marca' : 'text-suave'}`}>{formatearPesos(p.precio)}</span>
+                  {conPreparados && (
                     <span
                       className={`rounded-md px-2.5 py-1 text-base font-semibold ${
-                        hechos > 0 ? 'bg-miga-suave text-amber-900' : 'bg-peligro-suave text-peligro'
+                        alcanza ? 'bg-miga-suave text-amber-900' : 'bg-peligro-suave text-peligro'
                       }`}
                     >
-                      {hechos} hechos
+                      {!alcanza ? 'Sin preparados' : p.deAntemano ? `${hechos} hechos` : 'Hay preparados'}
                     </span>
                   )}
                 </span>

@@ -119,6 +119,30 @@ test('muestra la insignia de preparados', async () => {
   expect(within(grilla).getByText('4 hechos')).toBeInTheDocument()
 })
 
+test('sin preparados no se puede cargar el producto', async () => {
+  vi.mocked(catalogo.obtenerCatalogo).mockResolvedValue({ ...cat(), preparados: { jyq: 0 } })
+  montar()
+  const grilla = await screen.findByRole('region', { name: 'Productos' })
+  expect(within(grilla).getByRole('button', { name: /Jamón y queso/ })).toBeDisabled()
+  expect(within(grilla).getByText('Sin preparados')).toBeInTheDocument()
+})
+
+test('no se cargan más unidades que los preparados disponibles', async () => {
+  vi.mocked(catalogo.obtenerCatalogo).mockResolvedValue({ ...cat(), preparados: { jyq: 2 } })
+  montar()
+  await tocarProducto(/Jamón y queso/)
+  const grilla = screen.getByRole('region', { name: 'Productos' })
+  expect(within(grilla).getByText('1 hechos')).toBeInTheDocument()
+  await userEvent.click(within(panel()).getByRole('button', { name: /Jamón y queso/ }))
+  await userEvent.click(within(dialogo()).getByRole('button', { name: 'Sumar uno' }))
+  expect(within(dialogo()).getByTestId('cantidad-linea')).toHaveTextContent('2')
+  expect(within(dialogo()).getByRole('button', { name: 'Sumar uno' })).toBeDisabled()
+  expect(within(dialogo()).getByText('No quedan preparados para sumar otro.')).toBeInTheDocument()
+  await userEvent.click(within(dialogo()).getByRole('button', { name: 'Listo' }))
+  expect(within(grilla).getByRole('button', { name: /Jamón y queso/ })).toBeDisabled()
+  expect(total()).toHaveTextContent('$ 6.000')
+})
+
 test('editor de línea: sin tomate y cantidades enteras desde 1', async () => {
   montar()
   await tocarProducto(/Jamón y queso/)

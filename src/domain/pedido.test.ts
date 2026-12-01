@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  actualizarProductos, agregarProducto, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales, calcularVuelto,
-  cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, precioUnitario, subtotalLinea,
+  actualizarProductos, agregarProducto, alcanzanPreparados, alternarQuitar, aplicarDescuento, aPayloadVenta, calcularTotales, calcularVuelto,
+  cambiarCantidad, cambiarExtra, eliminarLinea, pedidoVacio, precioUnitario, preparadosRestantes, subtotalLinea,
   type ProductoCatalogo,
 } from './pedido'
 
@@ -145,5 +145,30 @@ describe('pedido', () => {
     expect(nuevo.lineas[0].mods).toEqual(p.lineas[0].mods)
     expect(nuevo.lineas[1].producto).toBe(gas)
     expect(calcularTotales(nuevo).total).toBe(3700 + 1500)
+  })
+})
+
+describe('preparados de antemano', () => {
+  const hecho = prod({ id: 'hecho', precio: 3000, deAntemano: true })
+  const combo = prod({
+    id: 'combo', precio: 4000, tipo: 'combo',
+    componentes: [
+      { productoId: 'hecho', nombre: 'hecho', cantidad: 2, deAntemano: true, removibles: [], extras: [] },
+      { productoId: 'gas', nombre: 'gas', cantidad: 1, removibles: [], extras: [] },
+    ],
+  })
+
+  test('descuenta del disponible lo que ya usa el pedido (simples y combos)', () => {
+    const pedido = agregarProducto(agregarProducto(pedidoVacio(), hecho), combo)
+    expect(preparadosRestantes({ hecho: 5 }, pedido)).toEqual({ hecho: 2 })
+  })
+
+  test('no alcanza si faltan preparados; lo que no es de antemano siempre alcanza', () => {
+    expect(alcanzanPreparados(hecho, { hecho: 1 })).toBe(true)
+    expect(alcanzanPreparados(hecho, {})).toBe(false)
+    expect(alcanzanPreparados(hecho, { hecho: 1 }, 2)).toBe(false)
+    expect(alcanzanPreparados(combo, { hecho: 1 })).toBe(false)
+    expect(alcanzanPreparados(combo, { hecho: 2 })).toBe(true)
+    expect(alcanzanPreparados(gas, {})).toBe(true)
   })
 })

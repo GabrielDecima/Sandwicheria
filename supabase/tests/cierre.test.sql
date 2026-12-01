@@ -16,6 +16,8 @@ insert into medios_pago(id,nombre,es_efectivo) values
 select tests.login(:'cajero');
 select throws_ok($$select resumen_caja(gen_random_uuid())$$, 'CAJA_NO_ABIERTA', 'resumen de caja inexistente');
 select abrir_caja(10000) as caja \gset
+-- b1 es de antemano: solo se vende si hay preparado
+select registrar_preparacion('00000000-0000-0000-0000-0000000000b1', 1);
 select registrar_venta('{"client_uuid":"00000000-0000-0000-0000-000000000201","medio_pago_id":"00000000-0000-0000-0000-0000000000f1","lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b1","cantidad":1}]}'::jsonb);
 select registrar_venta('{"client_uuid":"00000000-0000-0000-0000-000000000202","medio_pago_id":"00000000-0000-0000-0000-0000000000f2","lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b2","cantidad":1}]}'::jsonb);
 select registrar_venta('{"client_uuid":"00000000-0000-0000-0000-000000000203","medio_pago_id":"00000000-0000-0000-0000-0000000000f1","lineas":[{"producto_id":"00000000-0000-0000-0000-0000000000b3","cantidad":1}]}'::jsonb);

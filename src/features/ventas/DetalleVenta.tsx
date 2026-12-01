@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useCatalogo } from '../../api/catalogo'
+import { CATALOGO_KEY, useCatalogo } from '../../api/catalogo'
 import { anularVenta, codigoCupon, editarVenta, obtenerAuditoria, obtenerVentaDetalle, type VentaDetalle } from '../../api/ventas'
 import { useSesion } from '../../auth/AuthProvider'
 import {
-  agregarProducto, aPayloadVenta, alternarQuitar, calcularTotales, cambiarCantidad, cambiarExtra, eliminarLinea, subtotalLinea,
+  agregarProducto, alcanzanPreparados, aPayloadVenta, alternarQuitar, calcularTotales, cambiarCantidad, cambiarExtra, eliminarLinea,
+  preparadosRestantes, subtotalLinea, usoPreparados,
   type ModPedido, type Pedido, type ProductoCatalogo,
 } from '../../domain/pedido'
 import { formatearPesos } from '../../lib/dinero'
@@ -50,6 +51,8 @@ export function DetalleVenta() {
   const auditoria = useQuery({ queryKey: ['auditoria', id], queryFn: () => obtenerAuditoria(id), enabled: esEncargado })
   const catalogo = useCatalogo()
   const [edicion, setEdicion] = useState<Pedido | null>(null)
+  // Preparados que ya usa la venta guardada: al editarla vuelven a estar disponibles.
+  const [usoOriginal, setUsoOriginal] = useState<Record<string, number>>({})
   const [medioPagoId, setMedioPagoId] = useState('')
   const [lineaAbierta, setLineaAbierta] = useState<string | null>(null)
   const [agregando, setAgregando] = useState(false)
@@ -62,12 +65,17 @@ export function DetalleVenta() {
     void qc.invalidateQueries({ queryKey: ['venta', id] })
     void qc.invalidateQueries({ queryKey: ['auditoria', id] })
     void qc.invalidateQueries({ queryKey: ['ventas'] })
+    // Editar o anular mueve preparados, que vienen con el catálogo.
+    void qc.invalidateQueries({ queryKey: CATALOGO_KEY })
   }
 
   if (venta.isLoading) return <p className="text-lg text-suave">Cargando…</p>
   if (!venta.data) return <p role="alert" className="rounded-lg border border-peligro/30 bg-peligro-suave p-3 text-xl font-medium text-peligro">No pudimos cargar la venta. Probá de nuevo.</p>
   const v = venta.data
   const editable = esEncargado && v.estado === 'registrada'
+  const disponibles = { ...(catalogo.data?.preparados ?? {}) }
+  for (const [pid, n] of Object.entries(usoOriginal)) disponibles[pid] = (disponibles[pid] ?? 0) + n
+  const restantes = edicion ? preparadosRestantes(disponibles, edicion) : disponibles
   const totalNuevo = edicion ? calcularTotales(edicion).total : v.total
 
   async function empezarEdicion() {
@@ -76,6 +84,7 @@ export function DetalleVenta() {
     const pedido = ventaAPedido(v, catalogo.data?.productos ?? [], codigo)
     if (!pedido) return setErrorEdicion('Un producto de esta venta ya no está activo. Activalo en Admin para poder editarla.')
     setMedioPagoId(v.medio_pago_id)
+    setUsoOriginal(usoPreparados(pedido))
     setEdicion(pedido)
   }
 
@@ -172,7 +181,12 @@ export function DetalleVenta() {
       <EditorLinea
         linea={linea}
         alCerrar={() => setLineaAbierta(null)}
-        alCambiarCantidad={(c) => edicion && lineaAbierta && setEdicion(cambiarCantidad(edicion, lineaAbierta, c))}
+        puedeSumar={!linea || alcanzanPreparados(linea.producto, restantes)}
+        alCambiarCantidad={(c) => {
+          if (!edicion || !lineaAbierta || !linea) return
+          if (c > linea.cantidad && !alcanzanPreparados(linea.producto, restantes, c - linea.cantidad)) return
+          setEdicion(cambiarCantidad(edicion, lineaAbierta, c))
+        }}
         alAlternarQuitar={(pid, iid) => edicion && lineaAbierta && setEdicion(alternarQuitar(edicion, lineaAbierta, pid, iid))}
         alCambiarExtra={(pid, eid, c) => edicion && lineaAbierta && setEdicion(cambiarExtra(edicion, lineaAbierta, pid, eid, c))}
         alEliminar={() => { if (edicion && lineaAbierta) setEdicion(eliminarLinea(edicion, lineaAbierta)); setLineaAbierta(null) }}
@@ -182,8 +196,8 @@ export function DetalleVenta() {
         <GrillaProductos
           categorias={catalogo.data?.categorias ?? []}
           productos={catalogo.data?.productos ?? []}
-          preparados={catalogo.data?.preparados ?? {}}
-          alElegir={(p) => { if (edicion) setEdicion(agregarProducto(edicion, p)); setAgregando(false) }}
+          preparados={restantes}
+          alElegir={(p) => { if (edicion && alcanzanPreparados(p, restantes)) setEdicion(agregarProducto(edicion, p)); setAgregando(false) }}
         />
       </Dialogo>
 
